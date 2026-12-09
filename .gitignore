@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+
+_previous-designs/
+
+# Michelle's internal notes: kept on her computer, never pushed (the repo is public)
+docs/LAUNCH-CHECKLIST.md
+docs/RESEARCH-AUDIT.md
+docs/ASSET-MANIFEST.md
+docs/MEDIA-KIT.md
