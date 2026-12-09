@@ -10,7 +10,7 @@ export const chapters = [
     id: 'love-and-laughter',
     number: '01',
     title: 'Love & Laughter',
-    short: 'Marriage, banter and the joy of doing life together.',
+    short: 'Her marriage, couple questions and a lot of banter.',
     annotation: 'the bit where we laugh till we cry',
     intro:
       'Janella’s marriage content is warm, funny and honest. A two-year anniversary throwback, couple questions that go sideways, and one-liners that land. Commenters on her couple posts single out the laughter.',
@@ -27,7 +27,7 @@ export const chapters = [
     id: 'motherhood',
     number: '02',
     title: 'Motherhood',
-    short: 'A new mum’s diary, written in real time.',
+    short: 'Life as a new mum, from sleep regressions to bottle refusals.',
     annotation: 'no perfect routines here',
     intro:
       'Milestones, sleep regressions, bottle battles and the small habits that help. Janella shares new motherhood honestly. She asks her community real questions, never lectures, and keeps her baby’s privacy front and centre.',
@@ -46,7 +46,7 @@ export const chapters = [
     id: 'family-stories',
     number: '03',
     title: 'Family Stories',
-    short: 'Three generations, one big heart.',
+    short: 'Her family, including her mum’s new life as a grandma.',
     annotation: 'Mum is the main character, honestly',
     intro:
       'Her mum stepping into her grandma era. The day her mum explained death to her as a three-year-old. Being back in the kitchen, and what “home” means now. Janella tells family stories with tenderness and humour.',
@@ -63,7 +63,7 @@ export const chapters = [
     id: 'creativity',
     number: '04',
     title: 'Creativity',
-    short: 'A photographer’s eye, on both sides of the lens.',
+    short: 'Her photography and her two studios.',
     annotation: 'she shot it, she styled it, she directed it',
     intro:
       'Janella is just as at home behind the camera as in front of it. She founded CensoredVisions, a creative agency for photography, creative direction and 3D animation, and Cipher 5tudios, a photography and iPhone videography studio for weddings, events and brands across the UK and abroad.',

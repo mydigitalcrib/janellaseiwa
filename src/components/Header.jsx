@@ -8,7 +8,6 @@ import { routes } from '../content/routes.js'
 import { site } from '../content/site.js'
 import { usePrefs } from '../lib/prefs.jsx'
 import { Link, useRouter } from '../lib/router.jsx'
-import { Sparkle } from './Decor.jsx'
 
 const navRoutes = routes.filter((r) => !r.hidden && r.key !== 'home' && r.key !== 'work')
 
@@ -16,9 +15,6 @@ const navRoutes = routes.filter((r) => !r.hidden && r.key !== 'home' && r.key !=
 export function Logo() {
   return (
     <span className="group flex items-baseline gap-1.5 leading-none">
-      <span className="relative top-0.5 inline-block text-honey-gold transition-transform duration-500 group-hover:rotate-90">
-        <Sparkle className="size-5" />
-      </span>
       <span className="font-display text-[1.05rem] italic text-blushed-earth">the</span>
       <span className="font-display text-2xl tracking-tight text-burgundy">Janella</span>
       <span className="script -ml-0.5 text-3xl text-honey-gold">Diaries</span>
@@ -29,7 +25,6 @@ export function Logo() {
 function LineLogo() {
   return (
     <span className="group flex items-baseline gap-1.5 whitespace-nowrap leading-none text-silk-ivory">
-      <Sparkle className="relative top-px size-3.5 self-center text-honey-gold transition-transform duration-500 group-hover:rotate-90" />
       <span className="font-display text-[1.05rem] tracking-tight">Janella</span>
       <span className="script text-[1.45rem] leading-none text-nude-ember">Seiwa</span>
     </span>
@@ -152,12 +147,8 @@ export function Header({ className = '' }) {
                       aria-current={route?.key === r.key ? 'page' : undefined}
                       className="group flex items-baseline gap-4 border-b border-nude-ember/30 py-3"
                     >
-                      <span className="font-mono text-xs text-nude-ember">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="flex flex-col">
-                        <span className={`font-display text-3xl text-silk-ivory ${route?.key === r.key ? 'underline decoration-honey-gold decoration-1 underline-offset-[6px]' : ''}`}>
-                          {r.nav}
-                        </span>
-                        <span className="hand text-xl text-nude-ember">{r.tagline}</span>
+                      <span className={`font-display text-3xl text-silk-ivory ${route?.key === r.key ? 'underline decoration-honey-gold decoration-1 underline-offset-[6px]' : ''}`}>
+                        {r.nav}
                       </span>
                     </Link>
                   </li>

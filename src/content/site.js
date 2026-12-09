@@ -8,7 +8,7 @@ export const site = {
   handle: '@janellaseiwa',
   // From her public bios (Instagram and TikTok, read 8 Dec 2026).
   niche: 'Family · motherhood · lifestyle',
-  tagline: "Family, motherhood and lifestyle stories, told with laughter, honesty and a photographer's eye.",
+  tagline: 'Family, motherhood and lifestyle videos on Instagram and TikTok.',
   // "UK-based" is inferred from her businesses ("UK & abroad") and UK brand tags.
   // Janella to confirm before launch (see docs/LAUNCH-CHECKLIST.md).
   basedIn: 'UK',

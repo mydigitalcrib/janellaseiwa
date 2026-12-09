@@ -130,7 +130,8 @@ export function IndexList({ items, label, className = '' }) {
 
 // A photo slot. Until Janella sends approved photos, a slot shows either a labelled
 // placeholder or, where Michelle chose one, a stand-in screenshot from her public
-// Instagram (src/content/assets.js, `photo`), marked "From her Instagram".
+// Instagram (src/content/assets.js, `photo`). Real photos carry no label (Michelle,
+// 9 Dec 2026: the stamps made the site look machine-made).
 // Slots still waiting for a photo are hidden (Michelle, 9 Dec 2026: empty boxes made
 // the site look unfinished to brands). Set `showEmpty` to see them while laying out.
 export const hasPhoto = (assetId) => Boolean(placeholderById(assetId)?.photo)
@@ -150,7 +151,6 @@ export function Photo({ assetId, tone = 'rose', className = '', label = true, sh
           draggable="false"
           style={{ objectPosition: asset.photo.position || '50% 35%' }}
         />
-        {label && <span className="ed-photo-label">From her Instagram</span>}
       </div>
     )
   }
@@ -229,17 +229,6 @@ export function EdLink({ to, onClick, children, solid = false, external = false,
       {children}
       {external && <span className="sr-only"> (opens in a new tab)</span>}
     </Link>
-  )
-}
-
-// A small "source ↗" link to the public post a fact comes from
-export function Source({ href, children = 'Source' }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="ed-source">
-      {children}
-      <ArrowUpRight />
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
   )
 }
 

@@ -6,8 +6,6 @@ import { usePrefs } from '../lib/prefs.jsx'
 import { PlatformIcon } from './Decor.jsx'
 import { Block, DropCap, EdLink, Headline, IndexList, Page, Title } from './Editorial.jsx'
 
-const pad = (n) => String(n).padStart(2, '0')
-
 export function CalmSwitch({ className = '' }) {
   const { calm, setCalm } = usePrefs()
   return (
@@ -25,9 +23,9 @@ export function BackCover() {
     <Page label="Back cover">
       <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1fr_12em]">
         <div className="flex flex-col gap-[0.9em]">
-          <Title word="Next" script="chapter" />
+          <Title word="Work" script="together" />
           <Headline as="p">
-            Let’s write the <em>next chapter</em> together.
+            Get in <em>touch</em>
           </Headline>
           <p className="ed-body max-w-[30em]">
             All partnerships are handled by {site.contact.name}, {site.contact.role}.
@@ -43,7 +41,7 @@ export function BackCover() {
           <IndexList
             items={routes
               .filter((r) => !r.hidden)
-              .map((r, i) => ({ key: r.key, label: r.nav, sup: pad(i + 1), to: r.path }))}
+              .map((r) => ({ key: r.key, label: r.nav, to: r.path }))}
           />
         </nav>
       </div>
@@ -56,7 +54,7 @@ export function InsideBackCover() {
     <Page label="Inside back cover">
       <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1.25fr_1fr]">
         <div className="flex flex-col gap-[0.9em]">
-          <Block>Follow the diary</Block>
+          <Block>Follow Janella</Block>
           <ul className="flex flex-wrap gap-[0.6em]">
             {site.socials.map((s) => (
               <li key={s.platform}>
@@ -67,16 +65,14 @@ export function InsideBackCover() {
             ))}
           </ul>
           <DropCap>
-            The photos are stand-ins from her Instagram until Janella sends her own. A few videos play right here; the rest open in the
-            official Instagram and TikTok players, only after you press “Load”. Her studios: CensoredVisions and Cipher 5tudios, on the Beyond the Camera pages.
+            Her newest videos are on Instagram and TikTok. Her studios, CensoredVisions and Cipher 5tudios, have their own pages under
+            Beyond the camera.
           </DropCap>
         </div>
         <div className="flex flex-col justify-between gap-[0.9em]">
           <CalmSwitch />
-          <p className="ed-hint">psst… this diary has three secrets. Try typing “herh”.</p>
           <p className="ed-meta">
             © 2026 {site.name} · No tracking on this site
-            {site.launch.status === 'proposal' ? ' · Proposal, not published' : ''}
           </p>
         </div>
       </div>

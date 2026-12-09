@@ -17,7 +17,6 @@ const platformFilters = [
   { id: 'instagram', label: 'Instagram' },
   { id: 'tiktok', label: 'TikTok' },
 ]
-const pad = (n) => String(n).padStart(2, '0')
 
 function readParams() {
   const p = new URLSearchParams(window.location.search)
@@ -52,7 +51,7 @@ function ChapterNote({ chapter }) {
   return (
     <div className="border-t border-velvet-night/40 pt-[0.5em]" aria-live="polite">
       <p className="ed-label">
-        Chapter {chapter.number} · {chapter.title}
+        {chapter.title}
       </p>
       <p className="ed-small">{chapter.short}</p>
       <p className="ed-small mt-[0.4em]">
@@ -117,7 +116,7 @@ function Filters({ filters, set, sort, setSort, count, shown, total, chapterList
             <div className="flex flex-col gap-[0.6em]">
               <Block as="p">Reels, posts &amp; TikToks</Block>
               <p className="ed-body max-w-[30em]">
-                Her sponsored posts and her studios’ work. Pick a chapter or a platform, then press a post to watch it right here.
+                Her sponsored posts and her studios’ work. Pick a chapter or a platform, then press a post to watch it.
               </p>
               <div className="flex flex-wrap gap-[0.5em]">
                 {site.socials.map((s) => (
@@ -152,10 +151,7 @@ function Results({ items, list, page, pages, from, reset }) {
     <Page label={`Posts, page ${page + 1} of ${pages}`}>
       <div className="flex items-baseline justify-between gap-[1em]">
         <h2 className="ed-block !text-[1.5em]">
-          Selected posts{' '}
-          <span className="ed-meta align-middle">
-            ({pad(page + 1)}/{pad(pages)})
-          </span>
+          Selected posts
         </h2>
         <p className="ed-meta">
           {from + 1}–{from + items.length} of {list.length}

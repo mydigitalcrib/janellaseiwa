@@ -11,9 +11,8 @@ const pad = (n) => String(n).padStart(2, '0')
 const [cv, cipher] = studios
 
 function Cover() {
-  const [safelight, setSafelight] = useState(false)
   return (
-    <Page label="Beyond the camera" className={safelight ? 'is-safelight' : ''}>
+    <Page label="Beyond the camera">
       <div className="grid flex-1 gap-[1.3em] @2xl:grid-cols-[11em_1fr]">
         <div className="flex flex-col justify-end gap-[1em]">
           <nav aria-label="Her studios" className="hidden @2xl:block">
@@ -26,27 +25,24 @@ function Cover() {
               <Title as="h1" word="Beyond" script="the camera" />
               <SlashLine className="mt-[0.7em]" items={[...cv.services, ...cipher.services.slice(0, 2)].map((s) => ({ key: s, label: s }))} />
             </div>
-            <button type="button" role="switch" aria-checked={safelight} onClick={() => setSafelight((s) => !s)} className="ed-chip shrink-0" title="A darkroom joke: the safelight tints the page red">
-              {safelight ? '● Safelight on' : '○ Safelight'}
-            </button>
           </div>
           <div className="grid flex-1 grid-cols-2 gap-[0.8em] @2xl:min-h-0 @2xl:grid-cols-[1.25fr_1fr_1fr]">
             <div className="flex min-h-0 flex-col gap-[0.7em]">
-              <Block as="p">The other side of the lens</Block>
+              <Block as="p">Her two studios</Block>
               <DropCap>
-                Janella is just as at home behind the camera as in front of it. She founded two creative studios: CensoredVisions for editorial
-                photography and creative direction, and Cipher 5tudios for photography and short-form films.
+                Janella founded two creative studios: CensoredVisions, for editorial photography and creative direction, and Cipher 5tudios,
+                for photography and short-form video.
               </DropCap>
             </div>
             {hasPhoto('ph-studio-censoredvisions') ? (
-              <Shot fill assetId="ph-studio-censoredvisions" tone="night" meta={`Studio 01 / ${cv.kind}`} title={cv.name} place={`Since ${cv.since}`} />
+              <Shot fill assetId="ph-studio-censoredvisions" tone="night" meta={cv.kind} title={cv.name} place={`Since ${cv.since}`} />
             ) : (
-              <StudioCard studio={cv} number="01" kind={cv.kind} />
+              <StudioCard studio={cv} kind={cv.kind} />
             )}
             {hasPhoto('ph-studio-cipher') ? (
-              <Shot fill className="hidden @2xl:flex" assetId="ph-studio-cipher" tone="gold" meta="Studio 02 / photo & video" title={cipher.name} place={`Since ${cipher.since}`} />
+              <Shot fill className="hidden @2xl:flex" assetId="ph-studio-cipher" tone="gold" meta="Photo & video" title={cipher.name} place={`Since ${cipher.since}`} />
             ) : (
-              <StudioCard studio={cipher} number="02" kind="Photography & short-form video" className="hidden @2xl:flex" />
+              <StudioCard studio={cipher} kind="Photography & short-form video" className="hidden @2xl:flex" />
             )}
           </div>
         </div>
@@ -56,14 +52,13 @@ function Cover() {
 }
 
 // Until the studios' photos are cleared: a plain card with the studio's facts
-function StudioCard({ studio, number, kind, className = '' }) {
+function StudioCard({ studio, kind, className = '' }) {
   return (
     <a href={`#${studio.id}`} className={`flex flex-col justify-between gap-[0.6em] border border-velvet-night/45 p-[0.8em] transition-colors hover:bg-velvet-night/5 ${className}`}>
-      <span className="ed-meta">Studio {number}</span>
       <span className="flex flex-col gap-[0.3em]">
         <span className="ed-index-serif">{studio.name}</span>
         <span className="ed-small">{kind}</span>
-        <span className="ed-meta">Since {studio.since} · see the projects ↓</span>
+        <span className="ed-meta">Since {studio.since}</span>
       </span>
     </a>
   )
@@ -136,7 +131,7 @@ function CensoredVisions() {
     <Page id={cv.id} label={cv.name}>
       <div className={`grid flex-1 gap-[1.3em] ${hasPhoto(`ph-studio-${cv.id}`) ? '@2xl:grid-cols-[1.15fr_1fr_0.9fr]' : '@2xl:grid-cols-[1.15fr_1fr]'}`}>
         <div className="flex flex-col gap-[0.55em]">
-          <Kicker lines={[`Studio 01 / ${cv.kind}`, `/ since ${cv.since}`]} />
+          <Kicker lines={[cv.kind, `Since ${cv.since}`]} />
           <h2 className="ed-chapter-title">{cv.name}</h2>
           <SlashLine items={cv.services.map((s) => ({ key: s, label: s }))} />
           <DropCap>{cv.description}</DropCap>
@@ -161,7 +156,7 @@ function Cipher() {
     <Page id={cipher.id} label={cipher.name}>
       <div className={`grid flex-1 gap-[1.3em] ${hasPhoto(`ph-studio-${cipher.id}`) ? '@2xl:grid-cols-[1.15fr_1fr_0.9fr]' : '@2xl:grid-cols-[1.15fr_1fr]'}`}>
         <div className="flex flex-col gap-[0.55em]">
-          <Kicker lines={[`Studio 02 / photography & short-form video`, `/ since ${cipher.since}`]} />
+          <Kicker lines={['Photography & short-form video', `Since ${cipher.since}`]} />
           <h2 className="ed-chapter-title">{cipher.name}</h2>
           <p className="ed-hint">“{cipher.motto}”</p>
           <DropCap>{cipher.description}</DropCap>

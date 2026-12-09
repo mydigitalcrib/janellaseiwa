@@ -9,7 +9,7 @@ export const routes = [
     tagline: 'the front cover',
     title: 'The Janella Diaries · Janella Ihebuzor (@janellaseiwa)',
     description:
-      "Family, motherhood and lifestyle stories from Janella Ihebuzor (@janellaseiwa): love and laughter, honest motherhood, family stories and a photographer's eye.",
+      'Janella Ihebuzor (@janellaseiwa) makes family, motherhood and lifestyle videos on Instagram and TikTok. She also runs two photography studios.',
   },
   {
     path: '/about',
@@ -18,7 +18,7 @@ export const routes = [
     tagline: 'the girl behind the diary',
     title: 'About Janella · The Janella Diaries',
     description:
-      "Janella Ihebuzor's story: wife, new mum, photographer and founder of CensoredVisions and Cipher 5tudios. Her values, her creative eye and the people who shape her stories.",
+      "About Janella Ihebuzor: wife, new mum, photographer and founder of CensoredVisions and Cipher 5tudios.",
   },
   {
     path: '/watch',

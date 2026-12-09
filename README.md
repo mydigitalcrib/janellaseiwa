@@ -46,11 +46,14 @@ the script words, repeated page labels and red caption boxes were removed, to ma
 site easier for brands to follow (copies in `_previous-designs/chapters-and-decor-2026-12-09/`).
 Hidden: `/media-kit` (printable, placeholders).
 
-## Three secrets
+## Less "machine-made" (Michelle, 9 Dec 2026)
 
-1. Type **herh** anywhere: a burst of stickers.
-2. Press the **logo** five times quickly: a secret page.
-3. Type **cheese**: a camera flash (no flash in Calm mode or with reduced motion).
+Michelle asked for everything that made the site look AI-made to go. Removed: the "From her
+Instagram" stamp on photos, the "Source" links under quotes (the sources stay in the content
+files and `docs/RESEARCH-AUDIT.md`), the (01) (02) numbers on lists, the "Proposal · not
+published" labels, the empty case-study and press boxes, the Home mood board, the sparkles,
+the Safelight switch and the three secrets (sticker burst, secret page, camera flash). The
+wording was rewritten in plainer words, with the same facts.
 
 ## Where to change things
 

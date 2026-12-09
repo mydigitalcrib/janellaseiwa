@@ -82,20 +82,15 @@ export function ScrollHint() {
             onWheel={onWheel}
             onTouchMove={close}
           >
-            <span className="scroll-hint-mouse" aria-hidden="true">
-              <span />
-            </span>
-            <p className="scroll-hint-kicker">How to explore</p>
             <h2 id="scroll-hint-title" className="scroll-hint-title">
-              Scroll to turn <em>the pages</em>
+              Scroll to turn the page
             </h2>
             <p id="scroll-hint-text" className="scroll-hint-text">
-              Janella’s site is a diary. Scroll down, swipe up or press ↓ to turn each page; the menu at the top jumps
-              straight to a chapter.
+              This site works like a ring binder. Scroll down or press ↓ to go to the next page. The menu at the top goes
+              straight to each section.
             </p>
-            <p className="scroll-hint-note">Prefer one long page? Switch on Calm, top right.</p>
             <button type="button" className="btn btn-primary mt-1" onClick={close}>
-              Start exploring
+              OK
             </button>
           </motion.div>
         </motion.div>

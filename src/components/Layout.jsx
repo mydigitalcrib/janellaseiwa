@@ -10,13 +10,11 @@ import { useStacked } from '../lib/prefs.jsx'
 import { useRouteEffects } from '../lib/router.jsx'
 import { Rings } from './Binder.jsx'
 import { ArrowIcon } from './Decor.jsx'
-import { EasterEggs } from './EasterEggs.jsx'
 import { BackCover, InsideBackCover } from './Footer.jsx'
 import { Header } from './Header.jsx'
 import { ScrollHint } from './ScrollHint.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
-const proposal = site.launch.status === 'proposal'
 
 function PageCounter() {
   const s = useBookStatus()
@@ -109,7 +107,7 @@ function FlipLayout({ mainRef, children }) {
       <ScrollHint />
       <nav aria-label="Turn the page" className="relative shrink-0 text-nude-ember">
         <div className="mx-auto flex h-11 max-w-[1320px] items-center justify-center gap-4 px-3 font-mono text-[0.64rem] uppercase tracking-[0.18em] sm:px-5 md:justify-between [@media(max-height:640px)]:h-9">
-          <p className="hidden w-64 whitespace-nowrap md:block">{proposal ? 'Proposal · not published' : `© 2026 ${site.name}`}</p>
+          <p className="hidden w-64 whitespace-nowrap md:block">© 2026 {site.name}</p>
           <PageCounter />
           <p className="hidden w-64 whitespace-nowrap text-right md:block">Scroll, swipe or ↓ to turn</p>
         </div>
@@ -122,11 +120,6 @@ function StackLayout({ mainRef, children }) {
   return (
     <>
       <div className="desk-backdrop is-fixed" aria-hidden="true" />
-      {proposal && (
-        <p className="relative bg-velvet-night px-4 py-1.5 text-center font-mono text-[0.64rem] uppercase tracking-[0.16em] text-nude-ember">
-          Proposal preview · placeholders and draft copy inside · not published
-        </p>
-      )}
       <Header className="sticky top-0 bg-velvet-night/90 backdrop-blur-md" />
       <main id="main" ref={mainRef} tabIndex={-1} className="relative outline-none">
         {children}
@@ -172,7 +165,6 @@ function Shell({ children }) {
         Skip to content
       </a>
       <Frame mainRef={mainRef}>{children}</Frame>
-      <EasterEggs />
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>

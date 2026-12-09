@@ -9,9 +9,8 @@ function Lost() {
       <div className="flex flex-1 flex-col gap-[0.8em]">
         <Title as="h1" word="Lost" script="page" />
         <Headline as="p">
-          This page fell out of the <em>diary</em>
+          This page doesn’t <em>exist</em>
         </Headline>
-        <p className="ed-hint">it happens to the best of us</p>
         <div className="mt-auto flex flex-wrap gap-[0.5em]">
           <EdLink to="/" solid>
             Back to the front cover

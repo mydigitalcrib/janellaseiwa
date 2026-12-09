@@ -4,32 +4,32 @@
 
 export const whyBrands = [
   {
-    title: 'Laughter that sells the story',
-    text: 'Her humour makes everyday products feel like part of real life, not an ad break.',
+    title: 'Humour',
+    text: 'Her sponsored posts are as funny as the rest of her feed, so they don’t feel like an ad break.',
     sticker: 'ha!',
   },
   {
-    title: 'Honesty people trust',
-    text: 'She shares the messy middle of marriage and motherhood and asks her community real questions.',
+    title: 'Honesty',
+    text: 'She posts the hard parts of marriage and motherhood too, and asks her followers real questions.',
     sticker: 'real',
   },
   {
     title: 'A photographer’s eye',
-    text: 'She founded two creative studios. Framing, light and storytelling come built in.',
+    text: 'She runs two creative studios, CensoredVisions and Cipher 5tudios.',
     sticker: '✦',
   },
   {
-    title: 'Family, three generations deep',
-    text: 'Partner, baby and her mum: family stories that reach new mums, couples and grandparents alike.',
+    title: 'Family',
+    text: 'Her husband and her mum, a new grandma, are part of her videos.',
     sticker: '♡',
   },
 ]
 
 export const formats = [
-  { title: 'Instagram Reels', text: 'Story-led short video with her own voiceover and humour.' },
-  { title: 'TikTok videos', text: 'Couple and family moments, native to TikTok.' },
-  { title: 'Carousels', text: 'Photo diaries and honest lists, made to be saved.' },
-  { title: 'Story sets', text: 'Polls, questions and behind-the-scenes in real time.' },
+  { title: 'Instagram Reels', text: 'Short videos with her own voiceover.' },
+  { title: 'TikTok videos', text: 'Couple and family videos made for TikTok.' },
+  { title: 'Carousels', text: 'Photo diaries and lists.' },
+  { title: 'Story sets', text: 'Polls, questions and behind the scenes.' },
   { title: 'UGC and usage', text: 'Content for your own channels; usage terms by agreement.' },
   { title: 'Photography and production', text: 'Through Cipher 5tudios: photography and iPhone videography for events and campaigns.' },
 ]
@@ -97,7 +97,8 @@ export const credits = [
   },
 ]
 
-// Brand case studies: empty until Stride confirms past campaigns with results.
+// Brand case studies: empty until Stride confirms past campaigns with results. Not shown
+// on the site while they are placeholders (Michelle, 9 Dec 2026).
 export const caseStudies = [
   { slot: 1, status: 'placeholder', note: 'Confirmed brand campaign: brief, content, results (PLACEHOLDER)' },
   { slot: 2, status: 'placeholder', note: 'Confirmed brand campaign: brief, content, results (PLACEHOLDER)' },
