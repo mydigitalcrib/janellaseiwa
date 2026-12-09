@@ -13,6 +13,7 @@ import { ArrowIcon } from './Decor.jsx'
 import { EasterEggs } from './EasterEggs.jsx'
 import { BackCover, InsideBackCover } from './Footer.jsx'
 import { Header } from './Header.jsx'
+import { ScrollHint } from './ScrollHint.jsx'
 
 const pad = (n) => String(n).padStart(2, '0')
 const proposal = site.launch.status === 'proposal'
@@ -105,6 +106,7 @@ function FlipLayout({ mainRef, children }) {
         {children}
         <Rings className="rings-open" />
       </main>
+      <ScrollHint />
       <nav aria-label="Turn the page" className="relative shrink-0 text-nude-ember">
         <div className="mx-auto flex h-11 max-w-[1320px] items-center justify-center gap-4 px-3 font-mono text-[0.64rem] uppercase tracking-[0.18em] sm:px-5 md:justify-between [@media(max-height:640px)]:h-9">
           <p className="hidden w-64 whitespace-nowrap md:block">{proposal ? 'Proposal · not published' : `© 2026 ${site.name}`}</p>

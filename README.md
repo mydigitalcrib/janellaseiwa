@@ -23,6 +23,9 @@ How to move around:
   scrolls first (upper page, then lower page), then turns. On a phone, **swipe up**.
 - Keys: ↓ ↑, Page Down / Page Up, Space. Or the arrows on the bottom line.
 - **Calm** (top right): the spreads one under the other, no animation.
+- **"Scroll to turn the pages" pop-up** (Michelle, 9 Dec 2026): shown once per browser to first-time
+  visitors in the binder (`ScrollHint.jsx`); it closes on the first page turn, its button or Escape.
+  To see it again, clear the site's data in the browser (key `jd-scroll-hint`).
 - **No scrolling inside a page** (Michelle, 9 Dec 2026): a page that is too long for its half of
   the binder shrinks its own text until it fits (`useFitPage` in `Binder.jsx`). On short screens
   (a laptop with browser bars and the taskbar) the pages get wider (`PAGE_AREA` in `Layout.jsx`),
