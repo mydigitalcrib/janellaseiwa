@@ -44,6 +44,23 @@ export function useCalm() {
   return calm || Boolean(system)
 }
 
+// True when the pages sit one under the other and the site scrolls normally: in
+// Calm mode, and always on phones (and very short screens), where a binder page is
+// too small to hold a page without scrolling inside it.
+export const STACK_QUERY = '(max-width: 639px), (max-height: 479px)'
+export function useStacked() {
+  const { calm } = useContext(PrefsContext)
+  const [small, setSmall] = useState(() => typeof window !== 'undefined' && window.matchMedia(STACK_QUERY).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(STACK_QUERY)
+    const on = () => setSmall(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return calm || small
+}
+
 // True on devices with a precise pointer and a wide screen (drag is enabled there).
 export function useFinePointer(minWidth = 1024) {
   const query = `(pointer: fine) and (min-width: ${minWidth}px)`

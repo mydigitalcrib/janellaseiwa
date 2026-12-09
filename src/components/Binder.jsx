@@ -14,10 +14,12 @@
 // Spread s shows the back of sheet s (above the rings) and the front of sheet s+1.
 //
 // Calm mode: the pages sit one under the other and the site scrolls normally.
+// Pages never scroll inside: a page that is too long shrinks its text to fit
+// (useFitPage), and on short screens the pages get wider (Layout.jsx).
 import { Children, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { animate, motion, useIsPresent, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { nextRoute, prevRoute, routeIndex, sequence, useBookApi, usePageSize, useTurn } from '../lib/book.jsx'
-import { usePrefs } from '../lib/prefs.jsx'
+import { useStacked } from '../lib/prefs.jsx'
 import { useRouter } from '../lib/router.jsx'
 import { EndPage } from './Editorial.jsx'
 import { BackCover, InsideBackCover } from './Footer.jsx'
@@ -72,12 +74,69 @@ export function Holes({ edge }) {
   )
 }
 
+// Every page fits its half of the binder, with no scrolling inside it (Michelle,
+// 9 Dec 2026). Everything in a page is sized in em, so when a page is taller than
+// its half, its text size steps down until it fits (never below FIT_MIN px).
+const FIT_MIN = 8.5
+function useFitPage(ref, enabled) {
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !enabled) return undefined
+    let frame = 0
+    const fits = () => el.scrollHeight <= el.clientHeight // even 1px over shows a scroll bar
+    const fit = () => {
+      frame = 0
+      el.style.fontSize = ''
+      if (!el.clientHeight || fits()) return
+      let hi = parseFloat(getComputedStyle(el).fontSize)
+      let lo = FIT_MIN
+      el.style.fontSize = `${lo}px`
+      if (!fits()) return // still too long at the smallest size: the page scrolls
+      for (let i = 0; i < 7; i++) {
+        const mid = (lo + hi) / 2
+        el.style.fontSize = `${mid}px`
+        if (fits()) lo = mid
+        else hi = mid
+      }
+      // line breaks don't change smoothly with size: check the rounded size, step down
+      let size = Math.floor(lo * 10) / 10
+      el.style.fontSize = `${size}px`
+      while (!fits() && size > FIT_MIN) {
+        size = Math.max(FIT_MIN, size - 0.2)
+        el.style.fontSize = `${size}px`
+      }
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(fit)
+    }
+    fit()
+    const ro = new ResizeObserver(schedule)
+    ro.observe(el)
+    for (const child of el.children) ro.observe(child)
+    document.fonts?.ready.then(schedule)
+    return () => {
+      ro.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  })
+}
+
 // One binder page. "upper" pages have their holes at the foot, "lower" pages sit in
 // a clear sleeve with slots at the head.
 function Paper({ side, shown, scrollRef, overlayRef, children, isStatic = false }) {
+  const own = useRef(null)
+  const setRef = useCallback(
+    (el) => {
+      own.current = el
+      if (typeof scrollRef === 'function') scrollRef(el)
+      else if (scrollRef) scrollRef.current = el
+    },
+    [scrollRef],
+  )
+  useFitPage(own, !isStatic)
   return (
     <div className={`paper paper-${side} ${isStatic ? 'is-static' : ''}`} data-shown={shown || undefined}>
-      <div ref={scrollRef} tabIndex={-1} className="page-scroll">
+      <div ref={setRef} tabIndex={-1} className="page-scroll">
         {children}
       </div>
       <Holes edge={side === 'upper' ? 'bottom' : 'top'} />
@@ -542,7 +601,7 @@ function StackedBinder({ pages }) {
 
 // Wrap a page's binder pages: <Binder><PageOne key="one" /><PageTwo key="two" />…</Binder>
 export function Binder({ children }) {
-  const { calm } = usePrefs()
+  const calm = useStacked() // Calm mode, or a phone: one long page
   const { route } = useRouter()
   const size = usePageSize()
   let pages = Children.toArray(children).filter(isValidElement)

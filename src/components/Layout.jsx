@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { site } from '../content/site.js'
 import { BookProvider, useBookApi, useBookStatus } from '../lib/book.jsx'
-import { usePrefs } from '../lib/prefs.jsx'
+import { useStacked } from '../lib/prefs.jsx'
 import { useRouteEffects } from '../lib/router.jsx'
 import { Rings } from './Binder.jsx'
 import { ArrowIcon } from './Decor.jsx'
@@ -50,8 +50,12 @@ function PageCounter() {
   )
 }
 
-// One page of the open binder: as tall as half the desk allows, and at most a
-// little over twice as wide as it is tall, so the binder keeps its shape.
+// One page of the open binder: as tall as half the desk allows, and about 2.3 times
+// as wide as it is tall, so the binder keeps its shape. Pages are made for about
+// PAGE_AREA px² (845 × 370); on short screens (a laptop with browser bars and the
+// taskbar) a 2.3:1 page is far too small, so the page gets wider instead, up to
+// the width of the desk, and nothing has to scroll inside it.
+const PAGE_AREA = 260000
 function useBinderSize(mainRef) {
   const api = useBookApi()
   useLayoutEffect(() => {
@@ -63,9 +67,9 @@ function useBinderSize(mainRef) {
       const H = main.clientHeight
       const phone = W < 640
       const gap = phone ? 13 : 17
-      const room = phone ? 8 : 16
+      const room = phone || H < 560 ? 8 : 16
       const h = Math.max(150, Math.floor((H - 2 * gap - 2 * room) / 2))
-      const w = Math.max(Math.min(W - (phone ? 16 : 48), Math.round(h * 2.3)), Math.min(W - 16, 300))
+      const w = Math.max(Math.min(W - (phone ? 16 : 48), Math.round(Math.max(h * 2.3, PAGE_AREA / h))), Math.min(W - 16, 300))
       const strip = Math.round(Math.min(28, Math.max(15, h * 0.072)))
       const key = `${w}x${h}`
       if (key === last) return
@@ -102,7 +106,7 @@ function FlipLayout({ mainRef, children }) {
         <Rings className="rings-open" />
       </main>
       <nav aria-label="Turn the page" className="relative shrink-0 text-nude-ember">
-        <div className="mx-auto flex h-11 max-w-[1320px] items-center justify-center gap-4 px-3 font-mono text-[0.64rem] uppercase tracking-[0.18em] sm:px-5 md:justify-between">
+        <div className="mx-auto flex h-11 max-w-[1320px] items-center justify-center gap-4 px-3 font-mono text-[0.64rem] uppercase tracking-[0.18em] sm:px-5 md:justify-between [@media(max-height:640px)]:h-9">
           <p className="hidden w-64 whitespace-nowrap md:block">{proposal ? 'Proposal · not published' : `© 2026 ${site.name}`}</p>
           <PageCounter />
           <p className="hidden w-64 whitespace-nowrap text-right md:block">Scroll, swipe or ↓ to turn</p>
@@ -148,7 +152,7 @@ function StackLayout({ mainRef, children }) {
 
 function Shell({ children }) {
   const mainRef = useRef(null)
-  const { calm } = usePrefs()
+  const calm = useStacked() // Calm mode, or a phone: one long page
   const announcement = useRouteEffects(mainRef, { book: !calm })
   const { announcement: pageNote } = useBookStatus()
 

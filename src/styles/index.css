@@ -464,6 +464,11 @@ html[data-book="flip"], html[data-book="flip"] body {
 @container (max-width: 42rem) {
   .page-scroll { font-size: clamp(11px, 3.9cqw, 15px); }
 }
+/* wide, short pages (short screens): start larger; a page that is then too long
+   shrinks its own text until it fits (useFitPage in Binder.jsx) */
+@container (min-aspect-ratio: 3 / 1) {
+  .page-scroll { font-size: clamp(10.5px, 6.2cqh, 15px); }
+}
 .paper-upper .page-scroll { bottom: var(--strip, 22px); }
 .paper-lower .page-scroll { top: var(--strip, 22px); }
 

@@ -5,7 +5,7 @@ import { Layout } from './components/Layout.jsx'
 import { VideoModalProvider } from './components/VideoModal.jsx'
 import { routeIndex, TurnContext } from './lib/book.jsx'
 import { ContentProvider } from './lib/content.jsx'
-import { PrefsProvider, usePrefs } from './lib/prefs.jsx'
+import { PrefsProvider, useStacked } from './lib/prefs.jsx'
 import { RouterProvider, useRouter } from './lib/router.jsx'
 import Home from './pages/Home.jsx'
 
@@ -53,7 +53,7 @@ const layerMotion = {
 
 function Pages() {
   const { route, pathname } = useRouter()
-  const { calm } = usePrefs()
+  const calm = useStacked() // Calm mode, or a phone: one long page
   const key = route?.key || 'notfound'
   const order = routeIndex(route) < 0 ? 99 : routeIndex(route)
 

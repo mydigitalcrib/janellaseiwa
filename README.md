@@ -23,6 +23,10 @@ How to move around:
   scrolls first (upper page, then lower page), then turns. On a phone, **swipe up**.
 - Keys: ↓ ↑, Page Down / Page Up, Space. Or the arrows on the bottom line.
 - **Calm** (top right): the spreads one under the other, no animation.
+- **No scrolling inside a page** (Michelle, 9 Dec 2026): a page that is too long for its half of
+  the binder shrinks its own text until it fits (`useFitPage` in `Binder.jsx`). On short screens
+  (a laptop with browser bars and the taskbar) the pages get wider (`PAGE_AREA` in `Layout.jsx`),
+  and phones always get the one-long-page layout (`useStacked` in `src/lib/prefs.jsx`).
 - The menu line jumps to any page; at the end of a page the binder carries on to the next.
 
 ## Pages

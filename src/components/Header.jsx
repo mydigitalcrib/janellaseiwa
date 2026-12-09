@@ -68,7 +68,7 @@ export function Header({ className = '' }) {
 
   return (
     <header className={`z-50 shrink-0 text-nude-ember ${className}`}>
-      <div className="mx-auto flex h-11 max-w-[1320px] items-center justify-between gap-5 border-b border-silk-ivory/15 px-3 sm:px-5">
+      <div className="mx-auto flex h-11 max-w-[1320px] items-center justify-between gap-5 border-b border-silk-ivory/15 px-3 sm:px-5 [@media(max-height:640px)]:h-9">
         {/* Easter egg: press the logo 5 times in a row */}
         <Link to="/" onClick={logoClick} className="rounded-sm py-1" aria-label="Janella Seiwa, home" aria-current={route?.key === 'home' ? 'page' : undefined}>
           <LineLogo />
