@@ -356,19 +356,20 @@ html[data-book="flip"], html[data-book="flip"] body {
   overscroll-behavior: none;
 }
 
-/* the desk: a blurred dark-red backdrop, like the photo behind the binder */
+/* the desk: the diary lies on a walnut table (Michelle, 9 Dec 2026). The wood is
+   drawn in src/assets/desk-wood.svg; here a warm lamp lights it from the top left,
+   the light falls off towards the edges, and the header and footer sit in shade. */
 .desk-backdrop {
   position: absolute;
-  inset: -12%;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(34% 52% at 5% 32%, rgba(155, 117, 110, 0.8) 0%, transparent 70%),
-    radial-gradient(28% 46% at 97% 20%, rgba(155, 117, 110, 0.65) 0%, transparent 70%),
-    radial-gradient(40% 38% at 90% 88%, rgba(117, 79, 77, 0.95) 0%, transparent 70%),
-    radial-gradient(38% 44% at 10% 94%, rgba(117, 79, 77, 0.85) 0%, transparent 70%),
-    linear-gradient(100deg, #0E0E0F 0%, #422020 18%, #754F4D 30%, #0E0E0F 47%, #0E0E0F 55%, #422020 70%, #754F4D 84%, #0E0E0F 100%);
-  filter: blur(44px) saturate(1.1);
+    linear-gradient(to bottom, rgba(10, 5, 3, 0.6), transparent 10%, transparent 90%, rgba(10, 5, 3, 0.6)),
+    radial-gradient(65% 60% at 32% 24%, rgba(255, 210, 150, 0.17), transparent 72%),
+    radial-gradient(125% 100% at 50% 46%, transparent 42%, rgba(8, 4, 2, 0.62) 100%),
+    url('../assets/desk-wood.svg') center / cover no-repeat,
+    #2a1a12;
 }
 .desk-backdrop.is-fixed { position: fixed; }
 .desk > header, .desk > nav { position: relative; z-index: 2; }

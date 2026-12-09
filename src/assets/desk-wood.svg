@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1100" viewBox="0 0 1800 1100">
+  <!-- The table the diary lies on (Michelle, 9 Dec 2026): a walnut tabletop of wide
+       boards, drawn with SVG noise so there is no photo to license. Light and shadow
+       are added in index.css (.desk-backdrop). -->
+  <defs>
+    <filter id="wood" filterUnits="userSpaceOnUse" x="-120" y="-120" width="2040" height="1340" color-interpolation-filters="sRGB">
+      <!-- long grain: noise stretched along the boards, then gently warped -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.0016 0.05" numOctaves="5" seed="11" result="grain" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.0024 0.008" numOctaves="2" seed="5" result="warp" />
+      <feDisplacementMap in="grain" in2="warp" scale="70" xChannelSelector="R" yChannelSelector="G" result="wavy" />
+      <!-- fold the noise into growth rings -->
+      <feComponentTransfer in="wavy" result="rings">
+        <feFuncR type="table" tableValues="0.1 0.5 0.25 0.8 0.4 1 0.5 0.7 0.2 0.55 0.35" />
+      </feComponentTransfer>
+      <!-- walnut: chocolate browns -->
+      <feColorMatrix in="rings" type="matrix" result="walnut"
+        values="0.215 0 0 0 0.125
+                0.150 0 0 0 0.074
+                0.105 0 0 0 0.050
+                0     0 0 0 1" />
+      <!-- fine fibres -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.01 0.9" numOctaves="2" seed="3" result="fibre" />
+      <feColorMatrix in="fibre" type="matrix" result="fibreTone"
+        values="0 0 0 0 0.05
+                0 0 0 0 0.03
+                0 0 0 0 0.02
+                0 0 0 -0.8 0.55" />
+      <feComposite in="fibreTone" in2="walnut" operator="over" result="fibred" />
+      <!-- broad patches of lighter and darker wood -->
+      <feTurbulence type="fractalNoise" baseFrequency="0.0008 0.005" numOctaves="2" seed="29" result="patch" />
+      <feColorMatrix in="patch" type="matrix" result="patchTone"
+        values="0 0 0 0 0.5
+                0 0 0 0 0.34
+                0 0 0 0 0.22
+                1.3 0 0 0 -0.5" />
+      <feBlend in="patchTone" in2="fibred" mode="soft-light" />
+    </filter>
+  </defs>
+
+  <rect x="-120" y="-120" width="2040" height="1340" filter="url(#wood)" />
+
+  <!-- each board has its own shade -->
+  <rect y="0" width="1800" height="275" fill="#000" opacity="0.10" />
+  <rect y="275" width="1800" height="275" fill="#e8c9a8" opacity="0.035" />
+  <rect y="550" width="1800" height="275" fill="#000" opacity="0.05" />
+  <rect y="825" width="1800" height="275" fill="#e8c9a8" opacity="0.025" />
+
+  <!-- the joins between boards -->
+  <g fill="#0a0503">
+    <rect y="273" width="1800" height="3" opacity="0.75" />
+    <rect y="548" width="1800" height="3" opacity="0.75" />
+    <rect y="823" width="1800" height="3" opacity="0.75" />
+  </g>
+  <g fill="#d2a57e" opacity="0.12">
+    <rect y="276" width="1800" height="1" />
+    <rect y="551" width="1800" height="1" />
+    <rect y="826" width="1800" height="1" />
+  </g>
+</svg>

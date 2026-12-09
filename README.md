@@ -23,6 +23,8 @@ How to move around:
   scrolls first (upper page, then lower page), then turns. On a phone, **swipe up**.
 - Keys: ↓ ↑, Page Down / Page Up, Space. Or the arrows on the bottom line.
 - **Calm** (top right): the spreads one under the other, no animation.
+- **The table** (Michelle, 9 Dec 2026): the diary lies on a walnut tabletop drawn in code
+  (`src/assets/desk-wood.svg`, no photo to license); the lamp light and shade are in `.desk-backdrop`.
 - **"Scroll to turn the pages" pop-up** (Michelle, 9 Dec 2026): shown once per browser to first-time
   visitors in the binder (`ScrollHint.jsx`); it closes on the first page turn, its button or Escape.
   To see it again, clear the site's data in the browser (key `jd-scroll-hint`).
