@@ -7,6 +7,10 @@
 // itself (tile preview + viewer). Michelle said on 9 Dec 2026 that Janella has
 // given permission to use her videos on this site; downloaded that day from the
 // public posts. Never posts that show her baby (childPrivacy 'check').
+// Her studios' reels were downloaded on 9 Dec 2026 too, from the studios' public
+// posts (Michelle asked for them to play on Selected work).
+// ratio: the hosted video's shape when it isn't vertical ('16 / 9', '1 / 1').
+// photo: a still from a photo post (no video), shown instead of a player.
 // trimmed: the hosted copy is cut down from the post; the note says what was
 // left out and why (the site plays only the copy, never the full post).
 //
@@ -152,6 +156,8 @@ export const videos = [
     embedId: 'Dd4eUl2IvMz',
     date: '2026-09-29',
     title: 'The moments others might miss',
+    file: 'videos/cipher-moments-others-miss.mp4',
+    poster: 'videos/cipher-moments-others-miss.jpg',
     caption:
       'Whether we’re behind a professional camera or creating cinematic content on an iPhone, we’re always looking for the moments others might miss…',
     chapters: ['creativity'],
@@ -171,6 +177,9 @@ export const videos = [
     embedId: 'DYnBIEqAzSt',
     date: '2026-05-21',
     title: 'A wedding, shot on an iPhone',
+    file: 'videos/cipher-iphone-wedding.mp4',
+    poster: 'videos/cipher-iphone-wedding.jpg',
+    ratio: '16 / 9',
     caption: 'We captured some of David & Eva’s wedding documentary-style using nothing but an iPhone…',
     chapters: ['creativity'],
     featured: false,
@@ -189,6 +198,9 @@ export const videos = [
     embedId: 'DFnuvplMpDw',
     date: '2025-02-01',
     title: 'Cipher’s first year',
+    file: 'videos/cipher-first-year.mp4',
+    poster: 'videos/cipher-first-year.jpg',
+    ratio: '16 / 9',
     caption: 'Wow! What a year it has been. 2024 was a great first year for Cipher! 🎉',
     chapters: ['creativity'],
     featured: false,
@@ -207,6 +219,8 @@ export const videos = [
     embedId: 'DTa8xSkDmGl',
     date: '2026-01-12',
     title: '‘SANCTIFICATION’',
+    photo: 'videos/cv-sanctification.jpg',
+    ratio: '3 / 4',
     caption: 'Project title: ‘SANCTIFICATION’ · Photography: @censoredvisions',
     chapters: ['creativity'],
     featured: false,
@@ -225,6 +239,9 @@ export const videos = [
     embedId: 'CrN9APvgZqS',
     date: '2023-04-19',
     title: 'A little bit about us',
+    file: 'videos/cv-about-us.mp4',
+    poster: 'videos/cv-about-us.jpg',
+    ratio: '1 / 1',
     caption: 'A little bit about us!✨',
     chapters: ['creativity'],
     featured: false,

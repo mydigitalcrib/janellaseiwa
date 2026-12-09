@@ -73,6 +73,14 @@ function VideoDialog({ item, position, total, allowed, onAllow, onClose, onStep 
 
   const style = item ? chapterStyle[item.chapters[0]] || chapterStyle.motherhood : chapterStyle.motherhood
   const size = item ? embedSize(item) : { width: 400, height: 720 }
+  // Hosted media keep their own shape: vertical by default, `ratio` for others.
+  const ratio = item?.ratio || '9 / 16'
+  const [rw, rh] = ratio.split('/').map(Number)
+  const upright = rh > rw
+  const hosted = Boolean(item?.file || item?.photo)
+  const frame = upright
+    ? { height: 'min(720px, 74dvh)', aspectRatio: ratio, maxWidth: '100%', margin: '0 auto' }
+    : { width: '100%', aspectRatio: ratio, maxHeight: '74dvh', margin: '0 auto' }
 
   return (
     <dialog
@@ -94,16 +102,16 @@ function VideoDialog({ item, position, total, allowed, onAllow, onClose, onStep 
           <div className={`relative flex shrink-0 items-center justify-center p-4 md:w-[55%] md:p-6 ${style.card}`}>
             <AnimatePresence mode="wait">
               <motion.div
-                key={item.id + String(allowed || Boolean(item.file))}
+                key={item.id + String(allowed || hosted)}
                 initial={{ opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
                 className="w-full"
-                style={{ maxWidth: size.width }}
+                style={{ maxWidth: hosted && !upright ? '100%' : size.width }}
               >
                 {item.file ? (
-                  <div className="overflow-hidden rounded-2xl bg-velvet-night" style={{ height: 'min(720px, 74dvh)', aspectRatio: '9 / 16', margin: '0 auto' }}>
+                  <div className="overflow-hidden rounded-2xl bg-velvet-night" style={frame}>
                     <video
                       src={mediaUrl(item.file)}
                       poster={item.poster ? mediaUrl(item.poster) : undefined}
@@ -113,6 +121,10 @@ function VideoDialog({ item, position, total, allowed, onAllow, onClose, onStep 
                       playsInline
                       aria-label={`Video: ${item.title}`}
                     />
+                  </div>
+                ) : item.photo ? (
+                  <div className="overflow-hidden rounded-2xl bg-velvet-night" style={frame}>
+                    <img src={mediaUrl(item.photo)} alt={`Photo from the post: ${item.title}`} className="h-full w-full object-contain" />
                   </div>
                 ) : allowed ? (
                   <div className="overflow-hidden rounded-2xl bg-silk-ivory" style={{ height: `min(${size.height}px, 74dvh)` }}>

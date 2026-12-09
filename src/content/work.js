@@ -34,7 +34,8 @@ export const formats = [
   { title: 'Photography and production', text: 'Through Cipher 5tudios: photography and iPhone videography for events and campaigns.' },
 ]
 
-// Real, public credits from her studios. Each links to the original post.
+// Her studios' own posts: each plays on the site (videos.js) and links to the
+// original. Michelle asked on 9 Dec 2026 for the videos to play here.
 export const selectedWork = [
   {
     title: '‘SANCTIFICATION’',
@@ -52,6 +53,34 @@ export const selectedWork = [
     url: 'https://www.instagram.com/cipher.5tudios/reel/DYnBIEqAzSt/',
     videoId: 'cipher-iphone-wedding',
   },
+  {
+    title: 'The moments others might miss',
+    by: 'Cipher 5tudios',
+    year: '2026',
+    what: 'Event coverage: a violinist, a saxophonist and a ballet performance.',
+    url: 'https://www.instagram.com/cipher.5tudios/reel/Dd4eUl2IvMz/',
+    videoId: 'cipher-moments-others-miss',
+  },
+  {
+    title: 'First year',
+    by: 'Cipher 5tudios',
+    year: '2024',
+    what: 'The studio’s first year in one reel: conferences, launches and celebrations.',
+    url: 'https://www.instagram.com/cipher.5tudios/reel/DFnuvplMpDw/',
+    videoId: 'cipher-first-year',
+  },
+  {
+    title: 'A little bit about us',
+    by: 'CensoredVisions',
+    year: '2023',
+    what: 'The agency’s introduction: photography, creative direction and 3D animation.',
+    url: 'https://www.instagram.com/censoredvisions/reel/CrN9APvgZqS/',
+    videoId: 'cv-about-us',
+  },
+]
+
+// Credits on other people's posts: linked, not copied (the posts are theirs).
+export const credits = [
   {
     title: 'YOUTHCON26',
     by: 'Cipher 5tudios',

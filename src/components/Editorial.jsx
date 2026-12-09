@@ -253,7 +253,8 @@ const tileTone = {
 // One post, shown like a photo with its caption. Pressing it opens the viewer
 // (the official player loads only after the visitor presses "Load").
 // A post tile. Posts with their own video file show the video (still frame,
-// muted preview on hover or focus); the others show a short line from the caption.
+// muted preview on hover or focus); photo posts show their photo; the others
+// show a short line from the caption.
 export function VideoTile({ video, list, className = '', artClass = '' }) {
   const { open } = useVideoModal()
   const chapter = chapterById(video.chapters[0])
@@ -277,10 +278,11 @@ export function VideoTile({ video, list, className = '', artClass = '' }) {
         onMouseLeave={() => preview(false)}
         onFocus={() => preview(true)}
         onBlur={() => preview(false)}
-        className={`ed-tile-art ${video.file ? 'has-video' : 'placeholder-art'} ${artClass}`}
-        style={video.file ? undefined : { '--ph-a': t.a, '--ph-b': t.b, '--ph-c': t.c }}
-        aria-label={`Watch “${video.title}”, ${platformLabel(video.platform)} ${kinds[video.kind]} from ${formatDate(video.date)}`}
+        className={`ed-tile-art ${video.file || video.photo ? 'has-video' : 'placeholder-art'} ${artClass}`}
+        style={video.file || video.photo ? undefined : { '--ph-a': t.a, '--ph-b': t.b, '--ph-c': t.c }}
+        aria-label={`${video.file || !video.photo ? 'Watch' : 'View'} “${video.title}”, ${platformLabel(video.platform)} ${kinds[video.kind]} from ${formatDate(video.date)}`}
       >
+        {!video.file && video.photo && <img className="ed-tile-video" src={mediaUrl(video.photo)} alt="" loading="lazy" decoding="async" draggable="false" />}
         {video.file && (
           <video
             ref={vid}
@@ -299,12 +301,14 @@ export function VideoTile({ video, list, className = '', artClass = '' }) {
           <PlatformIcon platform={video.platform} className="ed-icon" />
           {video.sponsor?.length > 0 ? <span className="ed-fave">Sponsored</span> : video.fanFavourite && <span className="ed-fave">Fan fave</span>}
         </span>
-        {!video.file && <span className="ed-tile-quote">“{video.caption}”</span>}
-        <span className="ed-play" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z" />
-          </svg>
-        </span>
+        {!video.file && !video.photo && <span className="ed-tile-quote">“{video.caption}”</span>}
+        {!(video.photo && !video.file) && (
+          <span className="ed-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+        )}
       </button>
       <figcaption>
         <span className="ed-meta">

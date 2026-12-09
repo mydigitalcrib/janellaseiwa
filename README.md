@@ -78,7 +78,11 @@ Hidden: `/media-kit` (printable, placeholders).
   kitchen, How to kidnap me, One honest conversation). Michelle said on
   9 Dec 2026 that Janella gave permission to use her videos on the site, and confirmed which
   posts were sponsorships (`sponsor` in `videos.js`; brands are named only from there).
-  Back in the kitchen is trimmed so her baby never shows (`trimmed`). They show as video tiles and play on the site. Add more by setting
+  Back in the kitchen is trimmed so her baby never shows (`trimmed`). Her studios' four reels
+  (Cipher 5tudios, CensoredVisions) and the SANCTIFICATION cover photo (`photo`) are hosted too
+  and play on "Selected work" (Michelle, 9 Dec 2026); wide and square videos set `ratio`.
+  Credits on other people's posts (YOUTHCON26, Graduation party) stay links only.
+  They show as video tiles and play on the site. Add more by setting
   `file` and `poster` on a post in `src/content/videos.js`. All other posts are not copied:
   the official Instagram/TikTok player loads only after the visitor presses "Load".
 - No identifiable details about her baby. Tagged brands are not partners.

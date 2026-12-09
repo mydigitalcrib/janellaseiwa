@@ -5,13 +5,11 @@ import { useState } from 'react'
 import { chapters } from '../content/chapters.js'
 import { site } from '../content/site.js'
 import { chaptersWithPosts, videoById, visibleVideos } from '../content/videos.js'
-import { caseStudies, formats, press, selectedWork, whyBrands } from '../content/work.js'
+import { caseStudies, credits, formats, press, selectedWork, whyBrands } from '../content/work.js'
 import { AnalyticsPanel, analyticsPreviewAllowed } from '../components/AnalyticsSection.jsx'
 import { Binder } from '../components/Binder.jsx'
 import { Block, DropCap, EdLink, Headline, IndexList, Kicker, More, Page, Photo, Shot, SlashLine, Title, VideoTile } from '../components/Editorial.jsx'
-import { ArrowUpRight } from '../components/Editorial.jsx'
 import { InquiryBuilder } from '../components/InquiryBuilder.jsx'
-import { useVideoModal } from '../components/VideoModal.jsx'
 import { useContent } from '../lib/content.jsx'
 import { formatDate, platformLabel } from '../lib/embeds.js'
 
@@ -204,47 +202,43 @@ function Formats() {
 }
 
 function Selected() {
-  const { open } = useVideoModal()
+  const items = selectedWork.map((w) => ({ ...w, video: videoById(w.videoId) })).filter((w) => w.video)
+  const list = items.map((w) => w.video)
   return (
     <Page label="Selected work">
       <div className="flex items-start justify-between gap-[1em]">
         <div>
           <Title word="Selected" script="work" className="mt-[0.4em]" />
         </div>
-        <More to="/beyond-the-camera" className="hidden @lg:inline-flex">
-          Her studios
-        </More>
-      </div>
-      <ul className="mt-[0.9em] grid gap-[0.9em] @md:grid-cols-2 @3xl:grid-cols-4">
-        {selectedWork.map((w) => {
-          const v = w.videoId ? videoById(w.videoId) : null
-          return (
-            <li key={w.title} className="flex flex-col gap-[0.35em] border-t border-velvet-night/45 pt-[0.5em]">
-              <p className="ed-meta">
-                {w.by} / {w.year}
-              </p>
-              <h3 className="ed-index-serif">{w.title}</h3>
-              <p className="ed-small">{w.what}</p>
-              <div className="mt-auto flex flex-wrap gap-[0.4em] pt-[0.2em]">
-                {v && (
-                  <button type="button" className="ed-chip" onClick={(e) => open(v, [v], e.currentTarget)}>
-                    Watch ▶
-                  </button>
-                )}
-                <a className="ed-chip" href={w.url} target="_blank" rel="noopener noreferrer">
-                  Post <ArrowUpRight />
-                  <span className="sr-only"> (opens in a new tab)</span>
+        <div className="flex flex-col items-end gap-[0.5em] text-right">
+          <More to="/beyond-the-camera" className="hidden @lg:inline-flex">
+            Her studios
+          </More>
+          <p className="ed-meta max-w-[24em]">
+            Also credited:{' '}
+            {credits.map((c, i) => (
+              <span key={c.title}>
+                {i > 0 && ' · '}
+                <a className="underline decoration-1 underline-offset-2" href={c.url} target="_blank" rel="noopener noreferrer">
+                  {c.title} ({c.by}, {c.year})<span className="sr-only"> (opens in a new tab)</span>
                 </a>
-              </div>
-            </li>
-          )
-        })}
+              </span>
+            ))}
+          </p>
+        </div>
+      </div>
+      <ul className="mt-[0.9em] grid flex-1 grid-cols-2 gap-[0.9em] @2xl:grid-cols-5">
+        {items.map((w) => (
+          <li key={w.title} className="flex flex-col">
+            <VideoTile video={w.video} list={list} className="flex-1" artClass="min-h-[5em]" />
+          </li>
+        ))}
       </ul>
-      <ul className="mt-auto grid gap-[0.7em] pt-[0.9em] @md:grid-cols-3">
+      <ul className="mt-auto grid gap-[0.7em] pt-[0.7em] @md:grid-cols-3">
         {[...caseStudies.map((c) => ({ key: `c${c.slot}`, kind: `Brand case study ${c.slot}`, note: c.note })), ...press.map((p) => ({ key: `p${p.slot}`, kind: 'Press', note: p.note }))].map((s) => (
-          <li key={s.key} className="ed-slot">
+          <li key={s.key} className="ed-slot min-h-0 gap-[0.25em] py-[0.45em]">
             <p className="ed-meta">{s.kind}</p>
-            <p className="ed-quote text-[0.85em]">{s.note}</p>
+            <p className="ed-quote text-[0.75em]">{s.note}</p>
           </li>
         ))}
       </ul>
