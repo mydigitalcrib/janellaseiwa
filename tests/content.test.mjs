@@ -6,6 +6,9 @@ import { chapters } from '../src/content/chapters.js'
 import { routes, findRoute } from '../src/content/routes.js'
 import { timeline } from '../src/content/about.js'
 import { studios } from '../src/content/studios.js'
+import { selectedWork } from '../src/content/work.js'
+import { instagramStats, statText } from '../src/content/audience.js'
+import { existsSync } from 'node:fs'
 
 const chapterIds = new Set(chapters.map((c) => c.id))
 
@@ -75,4 +78,18 @@ test('the menu order starts at Home (the flip book follows it)', () => {
 test('timeline facts and studio facts carry a source', () => {
   for (const t of timeline) assert.match(t.source, /^https:\/\//, t.title)
   for (const s of studios) assert.match(s.source || s.url || s.instagram || '', /^https:\/\//, s.id)
+})
+
+test('selected work and studio projects point at real posts, and every hosted file is there', () => {
+  const ids = new Set(videos.map((v) => v.id))
+  for (const w of selectedWork) assert.ok(ids.has(w.videoId), w.title)
+  for (const s of studios) for (const p of s.projects) assert.ok(p.url || ids.has(p.videoId), p.title)
+  for (const v of videos) for (const f of [v.file, v.poster, v.photo].filter(Boolean)) assert.ok(existsSync(`public/${f}`), f)
+})
+
+test('Instagram figures are dated, sourced and rounded the same way everywhere', () => {
+  assert.match(instagramStats.checkedAt, /^\d{4}-\d{2}-\d{2}$/)
+  assert.ok(instagramStats.period && instagramStats.source)
+  assert.deepEqual(instagramStats.totals.map(statText), ['58.3K', '9.6M', '7M', '959K', '1.1M', '75.5K', '2.6%'])
+  for (const g of instagramStats.audience) assert.ok(g.rows.reduce((t, [, n]) => t + n, 0) <= 100, g.key)
 })

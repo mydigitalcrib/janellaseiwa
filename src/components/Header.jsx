@@ -26,7 +26,7 @@ function LineLogo() {
   return (
     <span className="group flex items-baseline gap-1.5 whitespace-nowrap leading-none text-silk-ivory">
       <span className="font-display text-[1.05rem] tracking-tight">Janella</span>
-      <span className="script text-[1.45rem] leading-none text-nude-ember">Seiwa</span>
+      <span className="script text-[1.45rem] leading-none">Seiwa</span>
     </span>
   )
 }
@@ -62,8 +62,8 @@ export function Header({ className = '' }) {
   const logoClick = () => window.dispatchEvent(new CustomEvent('jd:logo-sparkle'))
 
   return (
-    <header className={`z-50 shrink-0 text-nude-ember ${className}`}>
-      <div className="mx-auto flex h-11 max-w-[1320px] items-center justify-between gap-5 border-b border-silk-ivory/15 px-3 sm:px-5 [@media(max-height:640px)]:h-9">
+    <header className={`z-50 shrink-0 text-silk-ivory ${className}`}>
+      <div className="mx-auto flex h-11 max-w-[1320px] items-center justify-between gap-5 border-b border-silk-ivory/25 px-3 sm:px-5 [@media(max-height:640px)]:h-9">
         {/* Easter egg: press the logo 5 times in a row */}
         <Link to="/" onClick={logoClick} className="rounded-sm py-1" aria-label="Janella Seiwa, home" aria-current={route?.key === 'home' ? 'page' : undefined}>
           <LineLogo />
@@ -76,20 +76,20 @@ export function Header({ className = '' }) {
               return (
                 <li key={r.key} className="flex items-center">
                   {i > 0 && (
-                    <span aria-hidden="true" className="px-2.5 text-silk-ivory/30 xl:px-3">
+                    <span aria-hidden="true" className="px-2.5 text-silk-ivory/45 xl:px-3">
                       /
                     </span>
                   )}
                   <Link
                     to={r.path}
                     aria-current={active ? 'page' : undefined}
-                    className={`relative whitespace-nowrap py-1 transition-colors ${active ? 'text-silk-ivory' : 'hover:text-silk-ivory'}`}
+                    className={`relative whitespace-nowrap py-1 transition-colors ${active ? '' : 'underline-offset-[0.45em] hover:underline'}`}
                   >
                     {r.nav}
                     {active && (
                       <motion.span
                         layoutId="nav-line"
-                        className="absolute inset-x-0 -bottom-[0.55rem] h-px bg-honey-gold"
+                        className="absolute inset-x-0 -bottom-[0.55rem] h-[2px] bg-silk-ivory"
                         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                       />
                     )}
@@ -105,7 +105,7 @@ export function Header({ className = '' }) {
           <Link
             to="/work-with-me"
             aria-current={route?.key === 'work' ? 'page' : undefined}
-            className="whitespace-nowrap rounded-full bg-honey-gold px-3 py-1.5 sm:px-3.5 font-mono text-[0.66rem] font-medium uppercase tracking-[0.16em] text-velvet-night transition-colors hover:bg-silk-ivory"
+            className="whitespace-nowrap rounded-full bg-silk-ivory px-3 py-1.5 sm:px-3.5 font-mono text-[0.66rem] font-medium uppercase tracking-[0.16em] text-burgundy transition-colors hover:bg-nude-ember"
           >
             Work with me
           </Link>

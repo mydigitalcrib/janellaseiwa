@@ -20,6 +20,10 @@ export const palette = {
   velvetNight: { name: 'Velvet Night', hex: '#0E0E0F', cmyk: 'C75 M68 Y66 K84', css: '--color-velvet-night' },
 }
 
+// The desk behind the binder: the colour Janella sent (16 Dec 2026). Not one of the
+// ten palette colours; text on it is Silk Ivory only. Same value as --desk in index.css.
+export const desk = '#6D4C55'
+
 // What each colour is for. Pink tones (Rose Bare, Nude Ember) are accents only:
 // the page is ivory paper with burgundy, ink and gold doing most of the work.
 export const roles = {

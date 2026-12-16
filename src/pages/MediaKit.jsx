@@ -1,5 +1,5 @@
 // /media-kit: a printable kit on one spread (not in the menu, never indexed).
-// Visitors see a request card until analytics are approved; the local preview
+// Visitors see her Instagram figures (src/content/audience.js); the local preview
 // (npm run dev) shows the full layout with PLACEHOLDER values.
 import { analytics } from '../content/analytics.js'
 import { chapters } from '../content/chapters.js'
@@ -7,6 +7,7 @@ import { site } from '../content/site.js'
 import { formats } from '../content/work.js'
 import { AnalyticsPanel, analyticsPreviewAllowed } from '../components/AnalyticsSection.jsx'
 import { Binder } from '../components/Binder.jsx'
+import { StatAudience, StatTotals, StatsDate } from '../components/InstagramStats.jsx'
 import { DropCap, EdLink, Headline, IndexList, Page, Photo, SlashLine, Title } from '../components/Editorial.jsx'
 
 const kitLink = `/work-with-me?type=${encodeURIComponent('Media kit request')}#inquiry`
@@ -64,25 +65,21 @@ function Figures({ showFull }) {
     )
   }
   return (
-    <Page label="Audience and analytics">
-      <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1.3fr_1fr]">
-        <div className="flex flex-col gap-[0.8em]">
+    <Page label="Audience numbers">
+      <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1.45fr_1fr]">
+        <div className="flex flex-col gap-[0.6em]">
           <Headline>
-            The numbers are shared <em>privately</em>, with brands who ask
+            Audience <em>numbers</em>
           </Headline>
-          <DropCap>
-            Followers, reach, engagement, audience demographics and campaign results come in Janella’s media kit, verified and dated, from{' '}
-            {site.contact.name} at Stride Talent.
-          </DropCap>
+          <StatsDate />
+          <StatTotals className="my-auto" />
           <div>
             <EdLink to={kitLink} solid>
               Request the media kit
             </EdLink>
           </div>
         </div>
-        <div className="flex min-h-[10em] flex-col">
-          <Photo assetId="ph-hero-portrait" tone="rose" className="min-h-[6em] flex-1" />
-        </div>
+        <StatAudience />
       </div>
     </Page>
   )

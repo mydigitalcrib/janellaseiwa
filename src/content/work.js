@@ -2,26 +2,23 @@
 // and the inquiry options. Confirmed sponsorships live in videos.js (`sponsor`)
 // and show on Work with me; other tagged brands are tags only, never partners.
 
+// Janella's own words (sent 16 Dec 2026).
 export const whyBrands = [
   {
-    title: 'Humour',
-    text: 'Her sponsored posts are as funny as the rest of her feed, so they don’t feel like an ad break.',
-    sticker: 'ha!',
+    title: 'Creative by Nature',
+    text: 'An eye for capturing moments and telling stories through a creative lens. Founder of Censored Visions and Cipher 5tudios.',
   },
   {
-    title: 'Honesty',
-    text: 'She posts the hard parts of marriage and motherhood too, and asks her followers real questions.',
-    sticker: 'real',
+    title: 'Unfiltered & Real',
+    text: 'From the chaos of motherhood to the realities of marriage, her honesty makes her content relatable and her audience feel connected.',
   },
   {
-    title: 'A photographer’s eye',
-    text: 'She runs two creative studios, CensoredVisions and Cipher 5tudios.',
-    sticker: '✦',
+    title: 'Humour That Connects',
+    text: 'Her natural wit and personality keep audiences entertained, making brand partnerships feel like part of the conversation, not an interruption.',
   },
   {
-    title: 'Family',
-    text: 'Her husband and her mum, a new grandma, are part of her videos.',
-    sticker: '♡',
+    title: 'Family at the Heart',
+    text: 'Her husband and mum are familiar faces in her content, bringing personality, warmth and authentic family dynamics that audiences love.',
   },
 ]
 
@@ -35,48 +32,18 @@ export const formats = [
 ]
 
 // Her studios' own posts: each plays on the site (videos.js) and links to the
-// original. Michelle asked on 9 Dec 2026 for the videos to play here.
+// original. Janella's selection (16 Dec 2026), newest first; Work with me shows the
+// photo shoots on one page and the videos on the next.
 export const selectedWork = [
-  {
-    title: '‘SANCTIFICATION’',
-    by: 'CensoredVisions',
-    year: '2025–26',
-    what: 'Photography for a silk scarf collection campaign by designer @di.mimo__.',
-    url: 'https://www.instagram.com/censoredvisions/p/DTa8xSkDmGl/',
-    videoId: 'cv-sanctification',
-  },
-  {
-    title: 'David & Eva’s wedding',
-    by: 'Cipher 5tudios',
-    year: '2026',
-    what: 'A documentary-style wedding film captured on nothing but an iPhone.',
-    url: 'https://www.instagram.com/cipher.5tudios/reel/DYnBIEqAzSt/',
-    videoId: 'cipher-iphone-wedding',
-  },
-  {
-    title: 'The moments others might miss',
-    by: 'Cipher 5tudios',
-    year: '2026',
-    what: 'Event coverage: a violinist, a saxophonist and a ballet performance.',
-    url: 'https://www.instagram.com/cipher.5tudios/reel/Dd4eUl2IvMz/',
-    videoId: 'cipher-moments-others-miss',
-  },
-  {
-    title: 'First year',
-    by: 'Cipher 5tudios',
-    year: '2024',
-    what: 'The studio’s first year in one reel: conferences, launches and celebrations.',
-    url: 'https://www.instagram.com/cipher.5tudios/reel/DFnuvplMpDw/',
-    videoId: 'cipher-first-year',
-  },
-  {
-    title: 'A little bit about us',
-    by: 'CensoredVisions',
-    year: '2023',
-    what: 'The agency’s introduction: photography, creative direction and 3D animation.',
-    url: 'https://www.instagram.com/censoredvisions/reel/CrN9APvgZqS/',
-    videoId: 'cv-about-us',
-  },
+  { title: 'Aniefiok & Patricia', by: 'Cipher 5tudios', year: '2026', what: 'Wedding photography.', videoId: 'cipher-aniefiok-patricia' },
+  { title: '‘SANCTIFICATION’', by: 'CensoredVisions', year: '2025–26', what: 'Photography for a silk scarf collection campaign by designer @di.mimo__.', videoId: 'cv-sanctification' },
+  { title: 'Wisdom for the wedding', by: 'CensoredVisions', year: '2024', what: 'A couple shoot.', videoId: 'cv-wisdom-for-the-wedding' },
+  { title: 'Outta this world', by: 'CensoredVisions', year: '2022', what: 'The agency’s first shoot.', videoId: 'cv-outta-this-world' },
+  { title: 'David & Eva’s wedding', by: 'Cipher 5tudios', year: '2026', what: 'A documentary-style wedding film captured on nothing but an iPhone.', videoId: 'cipher-iphone-wedding' },
+  { title: 'Pilates with Jesus', by: 'Cipher 5tudios', year: '2025', what: 'A recap reel of @melonmekonen’s fitness event.', videoId: 'cipher-pilates-with-jesus' },
+  { title: 'First year', by: 'Cipher 5tudios', year: '2024', what: 'The studio’s first year in one reel: conferences, launches and celebrations.', videoId: 'cipher-first-year' },
+  { title: 'Drunk with New Wine', by: 'CensoredVisions', year: '2023', what: 'A short film, filmed by @se7enprod_.', videoId: 'cv-drunk-with-new-wine' },
+  { title: 'The CensoredVisions launch', by: 'CensoredVisions', year: '2022', what: 'The animated film that launched the agency.', videoId: 'cv-launch-film' },
 ]
 
 // Credits on other people's posts: linked, not copied (the posts are theirs).

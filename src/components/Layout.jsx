@@ -1,5 +1,5 @@
 // The desk and the binder (Michelle's reference, 9 Dec 2026). With motion on, the
-// whole window is the desk: a dark red backdrop, the thin menu line at the top, the
+// whole window is the desk: a flat plum backdrop, the thin menu line at the top, the
 // binder lying open in the middle (a page above the rings, a page below, both
 // held by four silver rings) and the page counter at the bottom. In Calm mode the
 // pages stack and the window scrolls normally.
@@ -34,7 +34,7 @@ function PageCounter() {
         <span>
           <span className="text-silk-ivory">{pad(s.index + 1)}</span> / {pad(s.count)}
         </span>
-        <span className="hidden max-w-[16rem] truncate normal-case tracking-[0.06em] text-nude-ember/80 sm:inline">· {s.label}</span>
+        <span className="hidden max-w-[16rem] truncate normal-case tracking-[0.06em] sm:inline">· {s.label}</span>
       </p>
       <button
         type="button"
@@ -105,7 +105,7 @@ function FlipLayout({ mainRef, children }) {
         <Rings className="rings-open" />
       </main>
       <ScrollHint />
-      <nav aria-label="Turn the page" className="relative shrink-0 text-nude-ember">
+      <nav aria-label="Turn the page" className="relative shrink-0 text-silk-ivory">
         <div className="mx-auto flex h-11 max-w-[1320px] items-center justify-center gap-4 px-3 font-mono text-[0.64rem] uppercase tracking-[0.18em] sm:px-5 md:justify-between [@media(max-height:640px)]:h-9">
           <p className="hidden w-64 whitespace-nowrap md:block">© 2026 {site.name}</p>
           <PageCounter />
@@ -120,7 +120,7 @@ function StackLayout({ mainRef, children }) {
   return (
     <>
       <div className="desk-backdrop is-fixed" aria-hidden="true" />
-      <Header className="sticky top-0 bg-velvet-night/90 backdrop-blur-md" />
+      <Header className="sticky top-0 bg-[var(--desk)]/95 backdrop-blur-md" />
       <main id="main" ref={mainRef} tabIndex={-1} className="relative outline-none">
         {children}
       </main>

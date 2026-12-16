@@ -16,9 +16,9 @@ export const studios = [
     projects: [
       { title: 'SANCTIFICATION', year: '2025–26', note: 'Scarf campaign photography for @di.mimo__', videoId: 'cv-sanctification' },
       { title: 'THE TRANSITION', year: '2024', note: 'Artist shoot with creative director @janelleamaki', url: 'https://www.instagram.com/censoredvisions/p/C9vGMuMuRta/' },
-      { title: 'Wisdom for the wedding', year: '2024', note: 'A couple shoot', url: 'https://www.instagram.com/censoredvisions/p/C2Am20pNoJ8/' },
+      { title: 'Wisdom for the wedding', year: '2024', note: 'A couple shoot', videoId: 'cv-wisdom-for-the-wedding' },
       { title: 'The Pink Print', year: '2023', note: 'Portrait series', url: 'https://www.instagram.com/censoredvisions/p/C0FAtU9N8u8/' },
-      { title: 'A little bit about us', year: '2023', note: 'The agency’s introduction reel', videoId: 'cv-about-us' },
+      { title: 'Drunk with New Wine', year: '2023', note: 'A short film', videoId: 'cv-drunk-with-new-wine' },
     ],
   },
   {
@@ -37,8 +37,9 @@ export const studios = [
     motto: 'The beauty of your moments, for an imprint of a lifetime.',
     projects: [
       { title: 'David & Eva’s wedding', year: '2026', note: 'Documentary-style, shot on iPhone', videoId: 'cipher-iphone-wedding' },
-      { title: 'The moments others might miss', year: '2026', note: 'The studio’s approach, in one reel', videoId: 'cipher-moments-others-miss' },
+      { title: 'Aniefiok & Patricia', year: '2026', note: 'Wedding photography', videoId: 'cipher-aniefiok-patricia' },
       { title: 'YOUTHCON26', year: '2026', note: 'Conference photography', url: 'https://www.instagram.com/niacerise/p/DZSVI3pDJaD/' },
+      { title: 'Pilates with Jesus', year: '2025', note: 'Event recap reel', videoId: 'cipher-pilates-with-jesus' },
       { title: 'First year', year: '2024', note: '“2024 was a great first year for Cipher!”', videoId: 'cipher-first-year' },
     ],
     testimonials: [

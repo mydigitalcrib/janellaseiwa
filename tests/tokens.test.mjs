@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { palette, textPairs, contrast } from '../src/design/tokens.js'
+import { desk, palette, textPairs, contrast } from '../src/design/tokens.js'
 
 const css = readFileSync('src/styles/index.css', 'utf8')
 
@@ -26,10 +26,10 @@ test('every allowed text pairing meets its contrast minimum', () => {
   }
 })
 
-test('the menu line and page counter are readable on the dark desk', () => {
-  // nude ember on velvet night and on burgundy (the desk's glow)
-  assert.ok(contrast(palette.nudeEmber.hex, palette.velvetNight.hex) >= 4.5)
-  assert.ok(contrast(palette.nudeEmber.hex, palette.burgundy.hex) >= 4.5)
+test('the menu line and page counter are readable on the desk', () => {
+  // Janella's plum, the same value in both files, with silk ivory text on it
+  assert.equal(css.match(/--desk:\s*(#[0-9A-Fa-f]{6})/)?.[1].toUpperCase(), desk.toUpperCase())
+  assert.ok(contrast(palette.silkIvory.hex, desk) >= 4.5)
 })
 
 test('fonts named in the stylesheet are bundled, not fetched', () => {

@@ -1,15 +1,14 @@
 // Work with me: the brand-facing pages. Brands are named only for the sponsorships
 // Michelle confirmed (videos.js `sponsor`); other tagged brands are never shown as
 // partners. All brand contact goes to Michelle at Stride Talent.
-import { useState } from 'react'
 import { chapters } from '../content/chapters.js'
 import { site } from '../content/site.js'
 import { chaptersWithPosts, videoById, visibleVideos } from '../content/videos.js'
 import { credits, formats, selectedWork, whyBrands } from '../content/work.js'
-import { AnalyticsPanel, analyticsPreviewAllowed } from '../components/AnalyticsSection.jsx'
 import { Binder } from '../components/Binder.jsx'
-import { Block, DropCap, EdLink, Headline, IndexList, Kicker, More, Page, Photo, Shot, SlashLine, Title, VideoTile } from '../components/Editorial.jsx'
+import { Block, EdLink, Headline, IndexList, Kicker, More, Page, Photo, Shot, SlashLine, Title, VideoTile } from '../components/Editorial.jsx'
 import { InquiryBuilder } from '../components/InquiryBuilder.jsx'
+import { StatAudience, StatTotals, StatsDate } from '../components/InstagramStats.jsx'
 import { useContent } from '../lib/content.jsx'
 import { formatDate, platformLabel } from '../lib/embeds.js'
 
@@ -72,16 +71,16 @@ function Opening() {
 
 function Why() {
   return (
-    <Page label="Why brands work with Janella">
+    <Page label="Why brands love working with her">
       <div className="flex flex-wrap items-end justify-between gap-[0.6em]">
         <Headline>
-          Why brands <em>work with her</em>
+          Why brands love <em>working with her</em>
         </Headline>
       </div>
       <ul className="mt-[0.9em] grid flex-1 content-center gap-[1.1em] @md:grid-cols-2 @3xl:grid-cols-4">
-        {whyBrands.map((w, i) => (
+        {whyBrands.map((w) => (
           <li key={w.title} className="flex flex-col gap-[0.5em] border-t border-velvet-night/45 pt-[0.6em]">
-            <h3 className={`${i % 2 ? 'ed-index-script' : 'ed-index-serif'} text-[1.35em]`}>{w.title}</h3>
+            <h3 className="ed-index-serif text-[1.35em]">{w.title}</h3>
             <p className="ed-body">{w.text}</p>
           </li>
         ))}
@@ -186,40 +185,58 @@ function Formats() {
   )
 }
 
-function Selected() {
-  const items = selectedWork.map((w) => ({ ...w, video: videoById(w.videoId) })).filter((w) => w.video)
-  const list = items.map((w) => w.video)
+const work = selectedWork.map((w) => videoById(w.videoId)).filter(Boolean)
+const photoWork = work.filter((v) => !v.file)
+const videoWork = work.filter((v) => v.file)
+
+// Selected work: the photo shoots on one page, the videos on the next (Janella's
+// selection, 16 Dec 2026). The viewer's arrows go through both.
+function Selected({ script, items, cols, children }) {
   return (
-    <Page label="Selected work">
-      <div className="flex items-start justify-between gap-[1em]">
-        <div>
-          <Title word="Selected" script="work" className="mt-[0.4em]" />
+    <Page label={`Selected ${script}`}>
+      {/* the title sits beside the pictures, so they get the full height of the page */}
+      <div className="grid flex-1 gap-[1.1em] @2xl:grid-cols-[9.5em_1fr]">
+        <div className="flex flex-wrap items-end justify-between gap-[0.8em] @2xl:flex-col @2xl:items-start">
+          <Title word="Selected" script={script} className="mt-[0.2em] @2xl:!text-[2.1em]" />
+          {children}
         </div>
-        <div className="flex flex-col items-end gap-[0.5em] text-right">
-          <More to="/beyond-the-camera" className="hidden @lg:inline-flex">
-            Her studios
-          </More>
-          <p className="ed-meta max-w-[24em]">
-            Also credited:{' '}
-            {credits.map((c, i) => (
-              <span key={c.title}>
-                {i > 0 && ' · '}
-                <a className="underline decoration-1 underline-offset-2" href={c.url} target="_blank" rel="noopener noreferrer">
-                  {c.title} ({c.by}, {c.year})<span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </span>
-            ))}
-          </p>
-        </div>
+        <ul className={`grid grid-cols-2 gap-[0.8em] @2xl:min-h-0 ${cols}`}>
+          {items.map((v) => (
+            <li key={v.id} className="flex min-h-0 flex-col">
+              <VideoTile video={v} list={work} className="flex-1" artClass="min-h-[8em]" />
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="mt-[0.9em] grid flex-1 grid-cols-2 gap-[0.9em] @2xl:grid-cols-5">
-        {items.map((w) => (
-          <li key={w.title} className="flex flex-col">
-            <VideoTile video={w.video} list={list} className="flex-1" artClass="min-h-[5em]" />
-          </li>
-        ))}
-      </ul>
     </Page>
+  )
+}
+
+function SelectedPhotos() {
+  return (
+    <Selected script="photos" items={photoWork} cols="@2xl:grid-cols-4">
+      <More to="/beyond-the-camera" className="hidden @lg:inline-flex">
+        Her studios
+      </More>
+    </Selected>
+  )
+}
+
+function SelectedVideos() {
+  return (
+    <Selected script="videos" items={videoWork} cols="@2xl:grid-cols-5 @2xl:[&_figcaption]:min-h-[3.9em] @2xl:[&_figcaption]:content-start">
+      <p className="ed-meta max-w-[24em]">
+        Also credited:{' '}
+        {credits.map((c, i) => (
+          <span key={c.title}>
+            {i > 0 && ' · '}
+            <a className="underline decoration-1 underline-offset-2" href={c.url} target="_blank" rel="noopener noreferrer">
+              {c.title} ({c.by}, {c.year})<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </span>
+        ))}
+      </p>
+    </Selected>
   )
 }
 
@@ -239,40 +256,23 @@ function Inquiry() {
 }
 
 function MediaKitPage() {
-  const [preview, setPreview] = useState(false)
   return (
-    <Page id="media-kit" label="Media kit">
-      <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1.3fr_1fr]">
-        <div className="flex flex-col gap-[0.55em]">
+    <Page id="media-kit" label="Audience numbers">
+      <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1.45fr_1fr]">
+        <div className="flex flex-col gap-[0.6em]">
           <Headline>
             Audience <em>numbers</em>
           </Headline>
-          <DropCap>
-            Followers, reach, engagement, audience demographics and campaign results are in Janella’s media kit. Ask {site.contact.name} at
-            Stride Talent for the latest copy.
-          </DropCap>
+          <StatsDate />
+          <StatTotals className="my-auto" />
           <div className="flex flex-wrap gap-[0.5em]">
             <EdLink to={kitLink} solid>
               Request the media kit
             </EdLink>
             <EdLink to={`mailto:${site.contact.email}`}>Email {site.contact.name}</EdLink>
           </div>
-          {analyticsPreviewAllowed && (
-            <div className="mt-[0.4em]">
-              <button type="button" className="ed-chip" aria-pressed={preview} onClick={() => setPreview((p) => !p)}>
-                Internal preview (local only): {preview ? 'hide' : 'show'} the analytics layout
-              </button>
-              {preview && (
-                <div className="mt-[0.6em] text-[0.7em]">
-                  <AnalyticsPanel />
-                </div>
-              )}
-            </div>
-          )}
         </div>
-        <div className="flex min-h-[10em] flex-col">
-          <Photo assetId="ph-work-portrait" tone="rose" className="min-h-[6em] flex-1" />
-        </div>
+        <StatAudience />
       </div>
     </Page>
   )
@@ -285,7 +285,8 @@ export default function Work() {
       <Why key="why" />
       <Partnerships key="partnerships" />
       <Formats key="formats" />
-      <Selected key="selected" />
+      <SelectedPhotos key="selected-photos" />
+      <SelectedVideos key="selected-videos" />
       <Inquiry key="inquiry" />
       <MediaKitPage key="media-kit" />
     </Binder>

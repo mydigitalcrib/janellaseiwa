@@ -116,6 +116,9 @@ export const otherAssets = [
   },
 ]
 
+// when the copy in public/videos/ was downloaded
+const formatObserved = (v) => (v.observed === '2026-12-16' ? '16 Dec 2026' : '9 Dec 2026')
+
 export function buildManifest() {
   const photos = photoPlaceholders.map((p) =>
     p.photo
@@ -138,13 +141,15 @@ export function buildManifest() {
   )
   const embeds = videos.map((v) => ({
     id: v.id,
-    type: v.file ? 'video-file' : v.platform === 'tiktok' ? 'tiktok-embed' : 'instagram-embed',
-    source: v.file ? `${v.url} (copy in public/${v.file}, still frame public/${v.poster})` : v.url,
+    type: v.file ? 'video-file' : v.photo ? 'photo-file' : v.platform === 'tiktok' ? 'tiktok-embed' : 'instagram-embed',
+    source: v.file ? `${v.url} (copy in public/${v.file}, still frame public/${v.poster})` : v.photo ? `${v.url} (copy in public/${v.photo})` : v.url,
     placement: 'Watch Me' + (v.featured ? ', Home (featured)' : '') + ` · chapters: ${v.chapters.join(', ')}`,
     approval: v.approval,
     note: [
       v.file
-        ? `${v.account}, posted ${v.date}. Hosted copy, downloaded 9 Dec 2026: Michelle says Janella has given permission to use her videos on this site.`
+        ? `${v.account}, posted ${v.date}. Hosted copy, downloaded ${formatObserved(v)}: Michelle says Janella has given permission to use her videos on this site.`
+        : v.photo
+          ? `${v.account}, posted ${v.date}. One photo from the post, downloaded ${formatObserved(v)}; chosen by Janella or Michelle for Selected work.`
         : `${v.account}, posted ${v.date}. Not hosted: official player, loads on click.`,
       v.trimmed ? `Trimmed copy: ${v.trimmed}` : '',
       v.childPrivacy === 'check' ? 'Shows or may show her baby: Janella to confirm.' : '',

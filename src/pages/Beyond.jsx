@@ -111,7 +111,7 @@ function Projects({ studio }) {
             </span>
             {v ? (
               <button type="button" className="ed-chip shrink-0" onClick={(e) => open(v, [v], e.currentTarget)}>
-                Watch ▶
+                {v.file ? 'Watch ▶' : 'View'}
               </button>
             ) : (
               <a className="ed-chip shrink-0" href={p.url} target="_blank" rel="noopener noreferrer">

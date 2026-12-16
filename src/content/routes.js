@@ -55,7 +55,7 @@ export const routes = [
     alwaysNoindex: true,
     tagline: 'for brands',
     title: 'Media Kit · Janella Ihebuzor (@janellaseiwa)',
-    description: 'Janella Ihebuzor’s media kit. Audience figures are shared on request through Stride Talent.',
+    description: 'Janella Ihebuzor’s media kit. Her Instagram figures, formats and contact at Stride Talent.',
   },
 ]
 

@@ -1,7 +1,7 @@
 // The page kit for the open binder, after Michelle's portfolio reference (9 Dec
 // 2026): a small coloured label in the corner, a big light serif word with a slash
 // and a script word ("WORK/Archive"), a tiny slash-separated index line, an index
-// list that alternates serif and script, photos with small mono captions, tall
+// list in one serif, photos with small mono captions, tall
 // condensed capitals with accent words, a coloured caption box, a mono paragraph
 // with a drop cap and a big serif + script mark.
 //
@@ -112,7 +112,7 @@ export function More({ to, children = 'See more', external = false, className = 
   )
 }
 
-// The index down the side: serif, script, serif, script… each with a small (number)
+// The index down the side, all in the same serif (Janella, 16 Dec 2026), each with an optional small (number)
 export function IndexList({ items, label, className = '' }) {
   return (
     <ul aria-label={label} className={`ed-index ${className}`}>
@@ -271,13 +271,14 @@ export function VideoTile({ video, list, className = '', artClass = '' }) {
         style={video.file || video.photo ? undefined : { '--ph-a': t.a, '--ph-b': t.b, '--ph-c': t.c }}
         aria-label={`${video.file || !video.photo ? 'Watch' : 'View'} “${video.title}”, ${platformLabel(video.platform)} ${kinds[video.kind]} from ${formatDate(video.date)}`}
       >
-        {!video.file && video.photo && <img className="ed-tile-video" src={mediaUrl(video.photo)} alt="" loading="lazy" decoding="async" draggable="false" />}
+        {!video.file && video.photo && <img className="ed-tile-video" src={mediaUrl(video.photo)} style={{ objectPosition: video.focus }} alt="" loading="lazy" decoding="async" draggable="false" />}
         {video.file && (
           <video
             ref={vid}
             className="ed-tile-video"
             src={mediaUrl(video.file)}
             poster={video.poster ? mediaUrl(video.poster) : undefined}
+            style={{ objectPosition: video.focus }}
             muted
             loop
             playsInline

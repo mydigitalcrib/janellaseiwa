@@ -42,7 +42,7 @@ function Cover() {
             <Shot fill assetId="ph-cover-profile" tone="rose" title="Janella Ihebuzor" place={site.handle} />
             <div className="flex min-h-0 flex-col gap-[0.6em]">
               <Block as="p" className="!text-[1.45em]">
-                Wife, mum &amp; photographer
+                Digital creator &amp; storyteller
               </Block>
               <div className="relative min-h-[7em] flex-1">
                 <Photo assetId="ph-hero-couple" tone="night" className="h-full" />
@@ -72,9 +72,7 @@ function Intro() {
             </div>
             <Photo assetId="ph-wedding" tone="ivory" className="h-full flex-1" />
           </div>
-          <DropCap>
-            {intro.lead} {intro.body[0]}
-          </DropCap>
+          <DropCap>{intro.bio}</DropCap>
         </div>
         <div className="flex min-h-[12em] flex-col">
           <Photo assetId="ph-about-portrait" tone="gold" className="min-h-[6em] flex-1" />

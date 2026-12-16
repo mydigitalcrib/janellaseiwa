@@ -5,13 +5,8 @@
 export const roles = ['Wife', 'New mum', 'Daughter', 'Photographer', 'Studio founder']
 
 export const intro = {
-  kicker: 'Dear diary, meet Janella',
-  lead:
-    'Janella Ihebuzor makes family, motherhood and lifestyle videos on Instagram and TikTok as @janellaseiwa.',
-  body: [
-    'She films couple questions with her husband, her first months as a mum (sleep regressions and bottle refusals included) and her own mum’s new life as a grandma.',
-    'She is also a photographer. She founded CensoredVisions, a creative agency, and Cipher 5tudios, a photography and short-form video studio.',
-  ],
+  // Her own bio, word for word (sent 16 Dec 2026).
+  bio: 'Janella Ihebuzor is a multi-faceted creative with a passion for visual storytelling. Working across digital content creation, professional photography & short-form compelling recap reels, she has a gift for turning everyday moments into compelling stories worth watching.',
 }
 
 // A diary timeline. Each entry cites the public post it comes from.

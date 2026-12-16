@@ -15,16 +15,16 @@ clear plastic sleeve, both laid out like an editorial magazine.
   lower page over the rings; its back lands on top as the new upper page and the next
   page appears below. At the end of a section the binder carries on to the next one.
   A page with more on it scrolls first (upper page, then lower page).
-- **The desk.** A blurred backdrop of Velvet Night, Burgundy, Blushed Earth and Rose
-  Bare, like the photo behind the binder. The binder board is Velvet Night; the edges
+- **The desk.** One flat plum, #6D4C55, the colour Janella chose on 16 Dec 2026
+  (`--desk`). Text on it is Silk Ivory only. The binder board is Velvet Night; the edges
   of the pages already turned (above) and still to come (below) show behind.
 - **The paper.** Silk Ivory with a fine grain. Upper pages have punched holes along
   their foot; lower pages sit in a sleeve with slots along the top.
 - **The page layout** (`src/components/Editorial.jsx`): a small mono label in the
   corner in the accent colour ("CASE STUDIES / SINCE 2019" in the reference); a big
   light serif word, a slash and a script word in the accent colour ("WORK/Archive");
-  a tiny slash-separated line of links or filters; an index down the side that
-  alternates serif and script, each with a small number; photos with tiny mono
+  a tiny slash-separated line of links or filters; an index down the side, all in the
+  same serif (Janella, 16 Dec 2026); photos with tiny mono
   captions; tall condensed capitals with accent words; a coloured caption box; a mono
   paragraph with a big serif drop cap; a big serif + script mark ("Structured
   Presence").
@@ -83,7 +83,7 @@ Font License.
 | Role | Font | How |
 |---|---|---|
 | Page titles | Fraunces (variable, full axes) | Light (300), capitals, optical size 144 for the high-contrast look, tight tracking: "JANELLA/" |
-| Script accent | Pinyon Script | One word after the slash in a title ("JANELLA/Diaries"), every other index line, the big marks and small hints, in the accent colour |
+| Script accent | Pinyon Script | One word after the slash in a title ("JANELLA/Diaries"), the big marks and small hints, in the accent colour |
 | Section titles | Anton | Tall condensed capitals ("WHAT ARE YOU IN THE MOOD FOR?"); accent words in the accent colour |
 | Body | Instrument Sans (variable) | 1–1.125rem, line height 1.6 |
 | Labels and paragraphs | DM Mono | The menu, kickers, captions, buttons, chips and the drop-cap paragraphs: small capitals or small text, wide tracking |

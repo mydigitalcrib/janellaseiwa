@@ -54,7 +54,7 @@ function Story() {
             </div>
             <Photo assetId="ph-about-motherhood" tone="rose" className="h-full flex-1" />
           </div>
-          <DropCap>{intro.body.join(' ')}</DropCap>
+          <DropCap>{intro.bio}</DropCap>
         </div>
         <div className="flex min-h-[12em] flex-col">
           <Photo assetId="ph-hero-portrait" tone="gold" className="min-h-[6em] flex-1" />
@@ -79,10 +79,10 @@ function Timeline() {
         </div>
       </div>
       <ol className="mt-[0.6em] grid flex-1 gap-x-[1.2em] gap-y-[0.6em] @md:grid-cols-2 @2xl:grid-cols-3">
-        {timeline.map((t, i) => (
+        {timeline.map((t) => (
           <li key={t.title} className="flex flex-col gap-[0.2em] border-t border-velvet-night/45 pt-[0.4em]">
             <p className="ed-meta !text-[0.6em] !text-[var(--accent)]">{t.when}</p>
-            <h3 className={i % 2 ? 'ed-index-script' : 'ed-index-serif'}>{t.title}</h3>
+            <h3 className="ed-index-serif">{t.title}</h3>
             <p className="ed-small">{t.text}</p>
           </li>
         ))}
@@ -132,7 +132,7 @@ function Creative() {
             </EdLink>
           </div>
           <div className="mt-auto border-t border-velvet-night/45 pt-[0.6em]">
-            <h3 className="ed-index-script">{growth.title}</h3>
+            <h3 className="ed-index-serif">{growth.title}</h3>
             <p className="ed-small mt-[0.3em]">{growth.text}</p>
             <blockquote className="ed-quote mt-[0.4em] text-[1em]">“{growth.quote}”</blockquote>
           </div>

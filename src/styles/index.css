@@ -66,7 +66,7 @@
 /* ------------------------------------------------------------------ */
 @layer base {
   /* the accent of the editorial pages (the reference's red), from Michelle's palette */
-  :root { --accent: var(--color-blushed-earth); }
+  :root { --accent: var(--color-blushed-earth); --desk: #6D4C55; }
   html, body { overflow-x: clip; }
   html {
     -webkit-text-size-adjust: 100%;
@@ -74,19 +74,13 @@
     scroll-padding-top: 6rem;
   }
   body {
-    background-color: var(--color-velvet-night);
+    background-color: var(--desk);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.6;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
-    /* the desk under the binder: soft burgundy and gold light */
-    background-image:
-      radial-gradient(55% 45% at 12% 8%, rgba(66, 32, 32, 0.95), transparent 70%),
-      radial-gradient(45% 40% at 92% 55%, rgba(117, 79, 77, 0.55), transparent 70%),
-      radial-gradient(40% 35% at 25% 96%, rgba(148, 123, 80, 0.35), transparent 70%);
-    background-attachment: fixed;
   }
   .sheet::before, .paper::before {
     content: "";
@@ -356,20 +350,14 @@ html[data-book="flip"], html[data-book="flip"] body {
   overscroll-behavior: none;
 }
 
-/* the desk: the diary lies on a walnut table (Michelle, 9 Dec 2026). The wood is
-   drawn in src/assets/desk-wood.svg; here a warm lamp lights it from the top left,
-   the light falls off towards the edges, and the header and footer sit in shade. */
+/* the desk: one flat plum, the colour Janella chose (16 Dec 2026; it replaced the
+   walnut table). Text on it is Silk Ivory: the pinker tones are too faint on it. */
 .desk-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    linear-gradient(to bottom, rgba(10, 5, 3, 0.6), transparent 10%, transparent 90%, rgba(10, 5, 3, 0.6)),
-    radial-gradient(65% 60% at 32% 24%, rgba(255, 210, 150, 0.17), transparent 72%),
-    radial-gradient(125% 100% at 50% 46%, transparent 42%, rgba(8, 4, 2, 0.62) 100%),
-    url('../assets/desk-wood.svg') center / cover no-repeat,
-    #2a1a12;
+  background: var(--desk);
 }
 .desk-backdrop.is-fixed { position: fixed; }
 .desk > header, .desk > nav { position: relative; z-index: 2; }
@@ -390,7 +378,7 @@ html[data-book="flip"], html[data-book="flip"] body {
     var(--color-velvet-night) 47%,
     color-mix(in oklab, var(--color-velvet-night) 88%, var(--color-feathers)) 53%,
     var(--color-velvet-night));
-  box-shadow: 0 50px 90px -30px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(233, 230, 223, 0.07);
+  box-shadow: 0 24px 44px -26px rgba(14, 14, 15, 0.75), inset 0 0 0 1px rgba(233, 230, 223, 0.07);
 }
 /* the edges of the pages already turned (above) and still to come (below) */
 .binder-board .edges {
@@ -668,9 +656,7 @@ html[data-book="flip"], html[data-book="flip"] body {
     text-decoration: none;
     transition: color 0.2s, padding 0.25s var(--ease-out-soft);
   }
-  .ed-index li:nth-child(even) .ed-index-item { font-family: var(--font-script); font-size: 1.36em; font-weight: 400; padding: 0.16em 0 0.12em; letter-spacing: 0; }
   .ed-index sup { font-family: var(--font-mono); font-size: 0.42em; letter-spacing: 0.04em; position: relative; top: 0.35em; vertical-align: top; white-space: nowrap; }
-  .ed-index li:nth-child(even) sup { font-size: 0.35em; top: 0.7em; }
   .ed-index :is(a, button):hover { color: var(--accent); padding-left: 0.25em; }
   .ed-index [aria-pressed="true"], .ed-index [aria-current="page"] { color: var(--accent); }
 
@@ -708,7 +694,7 @@ html[data-book="flip"], html[data-book="flip"] body {
     font-family: var(--font-cond);
     font-size: 2.1em;
     font-weight: 400;
-    line-height: 0.9;
+    line-height: 1.12;
     letter-spacing: 0.005em;
     text-transform: uppercase;
     color: var(--color-velvet-night);
@@ -844,9 +830,10 @@ html[data-book="flip"], html[data-book="flip"] body {
   .ed-mood-label { font-family: var(--font-display); font-size: 1.08em; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; }
   .ed-mood-arrow { margin-top: auto; align-self: flex-end; font-size: 0.9em; }
 
-  /* index-style headings used in lists: serif and script, alternating */
+  /* index-style headings used in lists: all in the same serif (Janella, 16 Dec 2026) */
   .ed .ed-index-serif { font-family: var(--font-display); font-size: 1.12em; font-weight: 380; line-height: 1.05; letter-spacing: -0.01em; color: var(--color-velvet-night); }
-  .ed .ed-index-script { font-family: var(--font-script); font-size: 1.36em; font-weight: 400; line-height: 1; color: var(--color-velvet-night); }
+  /* one big number (InstagramStats.jsx) */
+  .ed-figure { font-family: var(--font-display); font-size: 1.95em; font-weight: 340; line-height: 1; letter-spacing: -0.03em; color: var(--color-velvet-night); }
   .ed .ed-chapter-title {
     font-family: var(--font-display);
     font-size: 2.35em;

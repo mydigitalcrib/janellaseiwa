@@ -23,8 +23,8 @@ How to move around:
   scrolls first (upper page, then lower page), then turns. On a phone, **swipe up**.
 - Keys: ↓ ↑, Page Down / Page Up, Space. Or the arrows on the bottom line.
 - **Calm** (top right): the spreads one under the other, no animation.
-- **The table** (Michelle, 9 Dec 2026): the diary lies on a walnut tabletop drawn in code
-  (`src/assets/desk-wood.svg`, no photo to license); the lamp light and shade are in `.desk-backdrop`.
+- **The background** (Janella, 16 Dec 2026): one flat plum, #6D4C55 (`--desk` in `index.css`, `desk`
+  in `src/design/tokens.js`). It replaced the walnut table.
 - **"Scroll to turn the pages" pop-up** (Michelle, 9 Dec 2026): shown once per browser to first-time
   visitors in the binder (`ScrollHint.jsx`); it closes on the first page turn, its button or Escape.
   To see it again, clear the site's data in the browser (key `jd-scroll-hint`).
@@ -44,7 +44,15 @@ content yet); a copy is in `_previous-designs/exploration-era-2026-12-09/`. The 
 the Chapters page was merged into Watch me, photo slots without a photo were hidden, and
 the script words, repeated page labels and red caption boxes were removed, to make the
 site easier for brands to follow (copies in `_previous-designs/chapters-and-decor-2026-12-09/`).
-Hidden: `/media-kit` (printable, placeholders).
+Hidden: `/media-kit` (her Instagram figures, formats and contact).
+
+## Janella's feedback (16 Dec 2026)
+
+Her own words are used as she sent them: the bio (`intro.bio` in `about.js`), "Digital creator &
+storyteller" on the cover, and "Why brands love working with her" (`whyBrands` in `work.js`).
+Index and list titles are all in the same serif. Selected work has her nine choices, photos on one
+page and videos on the next. Her Instagram figures are in `src/content/audience.js`: to update them,
+replace every figure together, and the dates.
 
 ## Less "machine-made" (Michelle, 9 Dec 2026)
 

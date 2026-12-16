@@ -70,10 +70,10 @@ export const chapters = [
     themes: ['Photography', 'Creative direction', 'iPhone videography', 'Entrepreneurship'],
     quote: {
       text: 'great content isn’t really about the equipment. It’s about having the eye to recognise a moment before it disappears.',
-      videoId: 'cipher-moments-others-miss',
+      source: 'https://www.instagram.com/cipher.5tudios/reel/Dd4eUl2IvMz/',
       attribution: 'Cipher 5tudios',
     },
-    evidence: ['cipher-moments-others-miss', 'cipher-iphone-wedding', 'cv-sanctification'],
+    evidence: ['cipher-iphone-wedding', 'cv-drunk-with-new-wine', 'cv-sanctification'],
     brandFit: ['Cameras and phones', 'Creative tools and apps', 'Events', 'Fashion and styling'],
     interactive: 'contact-sheet',
   },
