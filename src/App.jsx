@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { FLIP_SECONDS } from './components/Binder.jsx'
 import { Layout } from './components/Layout.jsx'
+import { PhotoViewerProvider } from './components/PhotoViewer.jsx'
 import { VideoModalProvider } from './components/VideoModal.jsx'
 import { routeIndex, TurnContext } from './lib/book.jsx'
 import { ContentProvider } from './lib/content.jsx'
@@ -108,9 +109,11 @@ export default function App() {
       <RouterProvider>
         <ContentProvider>
           <VideoModalProvider>
-            <Layout>
-              <Pages />
-            </Layout>
+            <PhotoViewerProvider>
+              <Layout>
+                <Pages />
+              </Layout>
+            </PhotoViewerProvider>
           </VideoModalProvider>
         </ContentProvider>
       </RouterProvider>

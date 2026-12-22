@@ -11,3 +11,6 @@ docs/LAUNCH-CHECKLIST.md
 docs/RESEARCH-AUDIT.md
 docs/ASSET-MANIFEST.md
 docs/MEDIA-KIT.md
+
+# Names the original photo files (with dates and times): kept on this computer too
+scripts/prepare-photos.py

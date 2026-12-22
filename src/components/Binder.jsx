@@ -5,7 +5,7 @@
 // Scrolling past the end of a spread (or swiping, the arrow / Page keys, the
 // arrows under the book) lifts the lower page over the rings: its back becomes
 // the new upper page and the next page appears below. Turning back brings the
-// upper page down again. A page that is too long for its half scrolls first.
+// upper page down again. Dragging the corner of a page turns it by hand.
 //
 // Physically every sheet holds two pages: the lower page of one spread on its
 // front and the upper page of the next spread on its back.
@@ -20,6 +20,7 @@ import { Children, isValidElement, useCallback, useEffect, useId, useLayoutEffec
 import { animate, motion, useIsPresent, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { nextRoute, prevRoute, routeIndex, sequence, useBookApi, usePageSize, useTurn } from '../lib/book.jsx'
 import { useStacked } from '../lib/prefs.jsx'
+import { PageShown } from '../lib/shown.jsx'
 import { useRouter } from '../lib/router.jsx'
 import { EndPage } from './Editorial.jsx'
 import { BackCover, InsideBackCover } from './Footer.jsx'
@@ -137,7 +138,7 @@ function Paper({ side, shown, scrollRef, overlayRef, children, isStatic = false 
   return (
     <div className={`paper paper-${side} ${isStatic ? 'is-static' : ''}`} data-shown={shown || undefined}>
       <div ref={setRef} tabIndex={-1} className="page-scroll">
-        {children}
+        <PageShown.Provider value={isStatic ? 'scroll' : Boolean(shown)}>{children}</PageShown.Provider>
       </div>
       <Holes edge={side === 'upper' ? 'bottom' : 'top'} />
       {side === 'lower' && <span className="sleeve" aria-hidden="true" />}
@@ -149,8 +150,12 @@ function Paper({ side, shown, scrollRef, overlayRef, children, isStatic = false 
 /* ------------------------------------------------------------------ */
 /* One sheet: a lower page on the front, an upper page on the back     */
 /* ------------------------------------------------------------------ */
-function FlipSheet({ j, gap, front, back, flipped, instant, entry, visible, z, frontShown, backShown, registerPage }) {
+function FlipSheet({ j, gap, front, back, flipped, instant, entry, visible, z, frontShown, backShown, registerPage, angles }) {
   const rotateX = useMotionValue(flipped ? 180 : 0)
+  // the corners (below) turn this sheet by hand
+  useLayoutEffect(() => {
+    angles.current[j] = rotateX
+  }, [angles, j, rotateX])
   const frontShade = useTransform(rotateX, [0, 90], [0, 0.5])
   const backShade = useTransform(rotateX, [90, 180], [0.5, 0])
   const frontOverlay = useRef(null)
@@ -244,6 +249,23 @@ function copyLeavingPage(root, dir) {
   return { node, scrollTop: source.querySelector('.page-scroll')?.scrollTop || 0 }
 }
 
+// The corner of a page: point at it and the page lifts, drag it over the rings to turn
+// the page, press it to turn it without dragging.
+function PageCorner({ side, onPeek, onLeave, onGrab }) {
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-hidden="true"
+      className={`page-corner page-corner-${side}`}
+      data-own-drag=""
+      onPointerEnter={(e) => e.pointerType === 'mouse' && onPeek()}
+      onPointerLeave={onLeave}
+      onPointerDown={onGrab}
+    />
+  )
+}
+
 function FlipBook({ pages, gap }) {
   const api = useBookApi()
   const turnIn = useTurn()
@@ -261,6 +283,10 @@ function FlipBook({ pages, gap }) {
   const [turning, setTurning] = useState(null)
   const [instant, setInstant] = useState(true)
   const focusNext = useRef(false)
+  // { from, to } while a corner lifts the page or a hand turns it
+  const [held, setHeld] = useState(null)
+  const angles = useRef([])
+  const lift = useRef({ controls: null, dragging: false })
   // the spread stays inside the book when the number of pages changes (filters)
   const at = Math.min(spread, spreads - 1)
   const live = useRef({})
@@ -278,19 +304,22 @@ function FlipBook({ pages, gap }) {
   }
 
   const go = useCallback(
-    (to, { via = 'button', scrollTo } = {}) => {
+    (to, { via = 'button', scrollTo, angle } = {}) => {
       const { spread: from, spreads: n, route: r } = live.current
       if (to < 0) {
         const p = prevRoute(r)
         if (p) {
-          api.entry.current = { path: p.path, at: 'last' }
+          api.entry.current = { path: p.path, at: 'last', angle }
           navigate(p.path)
         }
         return
       }
       if (to >= n) {
         const nx = nextRoute(r)
-        if (nx) navigate(nx.path)
+        if (nx) {
+          api.entry.current = { path: nx.path, at: 'first', angle }
+          navigate(nx.path)
+        }
         return
       }
       const shown = [pageEls.current[2 * to], pageEls.current[2 * to + 1]].filter(Boolean)
@@ -362,6 +391,7 @@ function FlipBook({ pages, gap }) {
     handled.current = `${hash}|${nonce}`
     const isFirst = firstRun.current
     firstRun.current = false
+    const turnedTo = api.entry.current?.path === pathname ? api.entry.current.angle : undefined
     api.entry.current = null
 
     let target = null
@@ -393,7 +423,7 @@ function FlipBook({ pages, gap }) {
         setTurning({
           entry: true,
           sheet: dir > 0 ? t : t + 1,
-          angle: dir > 0 ? 0 : 180,
+          angle: turnedTo ?? (dir > 0 ? 0 : 180), // a page let go half-way goes on from there
           face: dir > 0 ? 'front' : 'back',
           snapshot: copyLeavingPage(rootRef.current, dir),
         })
@@ -471,6 +501,11 @@ function FlipBook({ pages, gap }) {
         return
       }
       const t = e.touches[0]
+      // loose prints and page corners follow the finger themselves
+      if (e.target.closest?.('[data-own-drag]')) {
+        t0 = null
+        return
+      }
       const page = under(e.target)
       t0 = {
         x: t.clientX,
@@ -529,13 +564,88 @@ function FlipBook({ pages, gap }) {
     }
   }, [isPresent, go, reduce])
 
+  // Turning a page by its corner (dir 1: the lower page goes up; -1: the upper one comes down)
+  const flat = (dir) => (dir > 0 ? 0 : 180)
+  const sheetFor = (dir) => angles.current[live.current.spread + (dir > 0 ? 1 : 0)]
+  const canTurn = (dir) =>
+    dir > 0 ? live.current.spread < live.current.spreads - 1 || Boolean(nextRoute(route)) : live.current.spread > 0 || Boolean(prevRoute(route))
+  const moveSheet = (dir, to, done) => {
+    lift.current.controls?.stop()
+    lift.current.controls = animate(sheetFor(dir), to, { type: 'spring', stiffness: 210, damping: 24, onComplete: done })
+  }
+  const peek = (dir) => {
+    if (live.current.turning || lift.current.dragging || !canTurn(dir)) return
+    setHeld({ from: at, to: at + dir })
+    moveSheet(dir, dir > 0 ? 9 : 171)
+  }
+  const unpeek = (dir) => {
+    if (lift.current.dragging || live.current.turning || !held) return
+    moveSheet(dir, flat(dir), () => setHeld(null))
+  }
+  const grab = (dir) => (e) => {
+    if (e.button || live.current.turning || !canTurn(dir)) return
+    e.preventDefault()
+    lift.current.controls?.stop()
+    lift.current.dragging = true
+    setHeld({ from: at, to: at + dir })
+    const el = e.currentTarget
+    const angle = sheetFor(dir)
+    const box = rootRef.current.getBoundingClientRect()
+    const hinge = box.top - gap
+    const reach = box.height + gap
+    const startY = e.clientY
+    let last = { y: e.clientY, t: e.timeStamp, v: 0 }
+    let moved = false
+    el.setPointerCapture(e.pointerId)
+    el.dataset.held = 'true'
+    const onMove = (m) => {
+      if (!moved && Math.abs(m.clientY - startY) < 5) return
+      moved = true
+      const dt = m.timeStamp - last.t
+      if (dt > 0) last = { y: m.clientY, t: m.timeStamp, v: (m.clientY - last.y) / dt }
+      const k = Math.max(-1, Math.min(1, (m.clientY - hinge) / reach))
+      angle.set((Math.acos(k) * 180) / Math.PI)
+    }
+    const onUp = (u) => {
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerup', onUp)
+      el.removeEventListener('pointercancel', onUp)
+      delete el.dataset.held
+      lift.current.dragging = false
+      const now = angle.get()
+      const flung = u.timeStamp - last.t < 80 && (dir > 0 ? last.v < -0.5 : last.v > 0.5)
+      const over = u.type === 'pointerup' && (!moved || flung || (dir > 0 ? now > 62 : now < 118))
+      if (!over) {
+        moveSheet(dir, flat(dir), () => setHeld(null))
+        return
+      }
+      const to = live.current.spread + dir
+      const inside = to >= 0 && to < live.current.spreads
+      go(to, { via: 'gesture', angle: now })
+      if (inside) setHeld(null)
+      // the next page's own sheet takes over at this angle: put this one back under it
+      else setTimeout(() => (angle.set(flat(dir)), setHeld(null)), 80)
+    }
+    el.addEventListener('pointermove', onMove)
+    el.addEventListener('pointerup', onUp)
+    el.addEventListener('pointercancel', onUp)
+  }
+
+  // the light on the plastic sleeve follows the pointer
+  const onLight = (e) => {
+    if (reduce || e.pointerType !== 'mouse') return
+    const box = rootRef.current.getBoundingClientRect()
+    rootRef.current.style.setProperty('--light', `${(((e.clientX - box.left) / box.width) * 100).toFixed(1)}%`)
+  }
+
   // which sheets are drawn, and which one is on top
   const sheets = spreads + 1
   let shown
   let moving = []
-  if (turning && !turning.entry) {
-    const lo = Math.min(turning.from, turning.to)
-    const hi = Math.max(turning.from, turning.to)
+  const span = turning ? (turning.entry ? null : turning) : held
+  if (span) {
+    const lo = Math.min(span.from, span.to)
+    const hi = Math.max(span.from, span.to)
     shown = range(lo, hi + 1)
     moving = range(lo + 1, hi)
   } else {
@@ -545,7 +655,7 @@ function FlipBook({ pages, gap }) {
   const zOf = (j) => (moving.includes(j) ? 60 + j : j <= at ? 10 + j : 10 + sheets - j)
 
   return (
-    <div ref={rootRef} className="flipbook" inert={!isPresent}>
+    <div ref={rootRef} className="flipbook" inert={!isPresent} onPointerMove={onLight}>
       {range(0, sheets - 1).map((j) => {
         const entry = turning?.entry && turning.sheet === j ? turning : null
         return (
@@ -563,9 +673,16 @@ function FlipBook({ pages, gap }) {
             frontShown={j === at + 1}
             backShown={j === at}
             registerPage={registerPage}
+            angles={angles}
           />
         )
       })}
+      {!reduce && isPresent && (
+        <>
+          {(at < spreads - 1 || nextRoute(route)) && <PageCorner side="lower" onPeek={() => peek(1)} onLeave={() => unpeek(1)} onGrab={grab(1)} />}
+          {(at > 0 || prevRoute(route)) && <PageCorner side="upper" onPeek={() => peek(-1)} onLeave={() => unpeek(-1)} onGrab={grab(-1)} />}
+        </>
+      )}
     </div>
   )
 }

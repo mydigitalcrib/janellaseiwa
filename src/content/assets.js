@@ -7,71 +7,14 @@
 //   'pending'      real public content, waiting for Janella's OK to feature
 //   'cleared'      free to use (open licence, or made for this site)
 //
-// `photo` on a placeholder: a stand-in screenshot from her public Instagram
-// (Michelle asked for them on 9 Dec 2026, for the proposal only). Cropped so no
-// caption text shows. Still 'pending' until Janella OKs them; never photos of
-// her baby or of her mum's posts. Files are in public/photos/.
+// Her photos are listed in photos.js; the slots below still wait for one, and show nothing
+// on the site until then (Michelle, 9 Dec 2026).
 
+import { photoFile, photos } from './photos.js'
 import { videos } from './videos.js'
 
-const IG = 'https://www.instagram.com/janellaseiwa'
-
 export const photoPlaceholders = [
-  {
-    id: 'ph-hero-portrait',
-    placement: 'About, her story; media kit',
-    needed: 'A portrait of Janella, smiling, natural light',
-    ratio: '4:5',
-    photo: { file: 'photos/ig-portrait-red.jpg', from: `${IG}/reel/DgN9HjXgo6L/`, shows: 'Janella talking to camera at home, in a red top', position: '50% 30%' },
-  },
-  {
-    // Michelle asked on 9 Dec 2026 for her Instagram profile photo on the cover. The
-    // public copy is only 150 px (scaled to 450): ask Janella for the original.
-    id: 'ph-cover-profile',
-    placement: 'Home cover',
-    needed: 'Her current profile photo at full size (the public copy is 150 px)',
-    ratio: '4:5',
-    photo: { file: 'photos/ig-profile.jpg', from: `${IG}/ (profile photo)`, shows: 'Janella in a car, in a pink top (her Instagram profile photo)', position: '50% 40%' },
-  },
-  {
-    id: 'ph-hero-couple',
-    placement: 'Home cover; About, her story; Work with me',
-    needed: 'Janella and her husband, a candid laughing moment',
-    ratio: '1:1',
-    photo: { file: 'photos/ig-couple-colour.jpg', from: `${IG}/p/Df97bVWgFvv/`, shows: 'Janella and her husband smiling outside a stone church', position: '50% 35%' },
-  },
-  {
-    id: 'ph-about-portrait',
-    placement: 'About, opening; Home, meet Janella',
-    needed: 'Editorial portrait of Janella (tall)',
-    ratio: '3:4',
-    photo: { file: 'photos/ig-portrait-surprised.jpg', from: `${IG}/reel/DgimW-mAEto/`, shows: 'Janella with her hand over her mouth, mock-shocked', position: '50% 35%' },
-  },
-  {
-    id: 'ph-about-couple',
-    placement: 'About, opening and “Doing life together”; Home, meet Janella',
-    needed: 'Couple photo, approved by both',
-    ratio: '4:5',
-    photo: { file: 'photos/ig-couple-bw.jpg', from: `${IG}/p/DgYSMtpgNg_/`, shows: 'Janella and her husband laughing, black and white', position: '50% 40%' },
-  },
-  { id: 'ph-about-motherhood', placement: 'About, “A new mum, in real time”', needed: 'Motherhood photo with no identifiable view of the baby (hands, silhouette, from behind)', ratio: '4:5' },
-  { id: 'ph-about-camera', placement: 'About, “The photographer in the room”', needed: 'Janella holding a camera, or a behind-the-scenes shot', ratio: '1:1' },
-  {
-    id: 'ph-wedding',
-    placement: 'Home, meet Janella',
-    needed: 'A wedding or couple photo, approved by both',
-    ratio: '4:5',
-    photo: { file: 'photos/ig-bride-laughing.jpg', from: `${IG}/p/DgYSMtpgNg_/`, shows: 'Janella laughing in her wedding dress, her husband beside her', position: '30% 40%' },
-  },
-  { id: 'ph-studio-censoredvisions', placement: 'Beyond the Camera, CensoredVisions contact sheet (6 frames)', needed: 'Six portfolio frames from CensoredVisions, cleared with the people in them', ratio: '1:1' },
-  { id: 'ph-studio-cipher', placement: 'Beyond the Camera, Cipher 5tudios contact sheet (6 frames)', needed: 'Six portfolio frames from Cipher 5tudios, cleared with the clients', ratio: '1:1' },
-  {
-    id: 'ph-work-portrait',
-    placement: 'Work with me; media kit',
-    needed: 'Professional portrait for brands',
-    ratio: '4:5',
-    photo: { file: 'photos/ig-selfie-smile.jpg', from: `${IG}/p/Df97bVWgFvv/`, shows: 'A smiling selfie of Janella', position: '50% 40%' },
-  },
+  { id: 'ph-about-motherhood', placement: 'About, “New mum”', needed: 'Motherhood photo with no identifiable view of the baby (hands, silhouette, from behind)', ratio: '4:5' },
 ]
 
 export const otherAssets = [
@@ -120,25 +63,22 @@ export const otherAssets = [
 const formatObserved = (v) => (v.observed === '2026-12-16' ? '16 Dec 2026' : '9 Dec 2026')
 
 export function buildManifest() {
-  const photos = photoPlaceholders.map((p) =>
-    p.photo
-      ? {
-          id: p.id,
-          type: 'photo-placeholder',
-          source: `Stand-in: screenshot from her Instagram, ${p.photo.from} (public/${p.photo.file})`,
-          placement: p.placement,
-          approval: 'pending',
-          note: `Shows: ${p.photo.shows}. Cropped so no caption text shows. Janella to OK it or send a better photo. Wanted: ${p.needed} (${p.ratio})`,
-        }
-      : {
-          id: p.id,
-          type: 'photo-placeholder',
-          source: 'Janella to supply (or approve from her own archive)',
-          placement: p.placement,
-          approval: 'needs-photo',
-          note: `${p.needed} (${p.ratio})`,
-        },
-  )
+  const supplied = Object.values(photos).map((p) => ({
+    id: `photo-${p.name}`,
+    type: 'photo',
+    source: `Sent by Janella, 17 Dec 2026 (web copy: public/${photoFile(p)})`,
+    placement: 'Pages of the binder and the photo viewer',
+    approval: 'pending',
+    note: `Shows: ${p.alt}.${p.people ? ` Also in it: ${p.people}.` : ''} Metadata removed.`,
+  }))
+  const slots = photoPlaceholders.map((p) => ({
+    id: p.id,
+    type: 'photo-placeholder',
+    source: 'Janella to supply (or approve from her own archive)',
+    placement: p.placement,
+    approval: 'needs-photo',
+    note: `${p.needed} (${p.ratio})`,
+  }))
   const embeds = videos.map((v) => ({
     id: v.id,
     type: v.file ? 'video-file' : v.photo ? 'photo-file' : v.platform === 'tiktok' ? 'tiktok-embed' : 'instagram-embed',
@@ -161,9 +101,5 @@ export function buildManifest() {
       .filter(Boolean)
       .join(' '),
   }))
-  return [...photos, ...embeds, ...otherAssets]
-}
-
-export function placeholderById(id) {
-  return photoPlaceholders.find((p) => p.id === id) || null
+  return [...supplied, ...slots, ...embeds, ...otherAssets]
 }

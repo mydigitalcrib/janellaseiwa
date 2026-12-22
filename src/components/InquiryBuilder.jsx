@@ -1,4 +1,5 @@
-// The brand inquiry, as a binder page: a letter to Michelle. When it's ready it
+// The brand inquiry, as a binder page: a letter to Michelle with blanks to fill in,
+// right in its sentences. When it's ready it
 // opens the visitor's own email app (nothing is stored or sent by the site), or
 // copies the text. If VITE_INQUIRY_ENDPOINT is set later, a "Send now" button
 // posts it there (ask Michelle first: no third-party form service without her OK).
@@ -10,17 +11,29 @@ import { useRouter } from '../lib/router.jsx'
 
 const endpoint = import.meta.env.VITE_INQUIRY_ENDPOINT || ''
 
-function Field({ label, error, children, id, className = '' }) {
+// A blank in the letter: as wide as what is written in it
+function Blank({ label, hint, error, value, wide = 0, ...rest }) {
   return (
-    <div className={`ed-field ${className}`}>
-      <label htmlFor={id}>{label}</label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} className="ed-error">
-          ✕ {error}
-        </p>
-      )}
-    </div>
+    <input
+      aria-label={label}
+      placeholder={hint}
+      value={value}
+      aria-invalid={Boolean(error)}
+      className="letter-blank"
+      style={{ width: `${Math.max(hint.length, value.length, wide) + 1.5}ch` }}
+      {...rest}
+    />
+  )
+}
+
+function Choice({ label, hint, options, value, ...rest }) {
+  return (
+    <select aria-label={label} value={value} className="letter-blank" data-empty={!value || undefined} style={{ width: `${(value || hint).length + 3.5}ch` }} {...rest}>
+      <option value="">{hint}</option>
+      {options.map((o) => (
+        <option key={o}>{o}</option>
+      ))}
+    </select>
   )
 }
 
@@ -90,7 +103,7 @@ export function InquiryBuilder() {
     return (
       <div className="flex flex-1 flex-col gap-[0.7em]">
         <h3 ref={readyRef} tabIndex={-1} className="ed-headline outline-none">
-          Your letter is <em>ready</em> ✦
+          Your letter is <em>ready</em>
         </h3>
         <p className="ed-body">
           It’s addressed to {site.contact.name} ({site.contact.email}). Open it in your email app, check it, and press send.
@@ -120,65 +133,53 @@ export function InquiryBuilder() {
     )
   }
 
+  const errorList = Object.entries(errors)
+  const field = (k) => ({ id: id(k), 'data-field': k, value: form[k], onChange: set(k), error: errors[k], 'aria-describedby': describedBy(k) })
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="flex flex-1 flex-col gap-[0.5em]" aria-describedby={`${uid}-privacy`}>
-      <div className="grid gap-[0.8em] @lg:grid-cols-3">
-        <Field label="Brand or company" id={id('brand')} error={errors.brand}>
-          <input id={id('brand')} data-field="brand" className="ed-input" value={form.brand} onChange={set('brand')} autoComplete="organization" aria-invalid={Boolean(errors.brand)} aria-describedby={describedBy('brand')} />
-        </Field>
-        <Field label="Your name" id={id('name')} error={errors.name}>
-          <input id={id('name')} data-field="name" className="ed-input" value={form.name} onChange={set('name')} autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={describedBy('name')} />
-        </Field>
-        <Field label="Your email" id={id('email')} error={errors.email}>
-          <input id={id('email')} data-field="email" type="email" className="ed-input" value={form.email} onChange={set('email')} autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={describedBy('email')} />
-        </Field>
-      </div>
-
-      <fieldset aria-describedby={describedBy('types')}>
-        <legend className="ed-label">What would you like to make?</legend>
-        <div className="flex flex-wrap gap-[0.4em]">
-          {inquiryOptions.types.map((t, i) => (
-            <button key={t} type="button" data-field={i === 0 ? 'types' : undefined} aria-pressed={form.types.includes(t)} onClick={() => toggleType(t)} className="ed-chip">
-              {form.types.includes(t) && <span aria-hidden="true">✓</span>}
-              {t}
-            </button>
-          ))}
-        </div>
-        {errors.types && (
-          <p id={`${id('types')}-error`} className="ed-error">
-            ✕ {errors.types}
-          </p>
-        )}
-      </fieldset>
-
-      <div className="grid gap-[0.8em] @lg:grid-cols-3">
-        {[
-          ['pillar', 'Content pillar', inquiryOptions.pillars],
-          ['timing', 'Timing', inquiryOptions.timings],
-          ['budget', 'Budget', inquiryOptions.budgets],
-        ].map(([k, label, options]) => (
-          <Field key={k} label={label} id={id(k)}>
-            <select id={id(k)} className="ed-input" value={form[k]} onChange={set(k)}>
-              <option value="">Choose one (optional)</option>
-              {options.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-          </Field>
+    <form ref={formRef} onSubmit={submit} noValidate className="letter" aria-describedby={`${uid}-privacy`}>
+      <p className="ed-hint letter-dear">Dear {site.contact.name},</p>
+      <p className="letter-text">
+        I’m <Blank label="Your name" hint="your name" autoComplete="name" {...field('name')} /> from{' '}
+        <Blank label="Brand or company" hint="your brand" autoComplete="organization" {...field('brand')} /> and we’d love to work with Janella on:
+      </p>
+      <div role="group" aria-label="What would you like to make?" aria-describedby={describedBy('types')} className="flex flex-wrap gap-[0.4em]">
+        {inquiryOptions.types.map((t, i) => (
+          <button key={t} type="button" data-field={i === 0 ? 'types' : undefined} aria-pressed={form.types.includes(t)} onClick={() => toggleType(t)} className="ed-chip">
+            {t}
+          </button>
         ))}
       </div>
-
-      <Field label="Tell us about the campaign: product, goals, deliverables, usage, dates" id={id('message')}>
-        <textarea id={id('message')} rows={2} className="ed-input" value={form.message} onChange={set('message')} />
-      </Field>
-
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-[0.8em]">
-        <p id={`${uid}-privacy`} className="ed-meta max-w-[34em] normal-case">
-          Nothing is sent or saved by this page. The button prepares an email to {site.contact.name} at Stride Talent, which you send from your own
-          email app.
-        </p>
+      <p className="letter-text">
+        We’re thinking of <Choice label="Content pillar" hint="a content pillar" options={inquiryOptions.pillars} id={id('pillar')} value={form.pillar} onChange={set('pillar')} />,{' '}
+        <Choice label="Timing" hint="timing" options={inquiryOptions.timings} id={id('timing')} value={form.timing} onChange={set('timing')} />, with a budget of{' '}
+        <Choice label="Budget" hint="to discuss" options={inquiryOptions.budgets} id={id('budget')} value={form.budget} onChange={set('budget')} />. You can write back to{' '}
+        <Blank label="Your email" hint="your email" type="email" autoComplete="email" {...field('email')} />.
+      </p>
+      <textarea
+        aria-label="About the campaign"
+        placeholder="The campaign: product, goals, deliverables, usage, dates…"
+        rows={2}
+        className="letter-area"
+        value={form.message}
+        onChange={set('message')}
+      />
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-[0.8em]">
+        {errorList.length ? (
+          <ul className="letter-errors" role="alert">
+            {errorList.map(([k, text]) => (
+              <li key={k} id={`${id(k)}-error`}>
+                {text}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p id={`${uid}-privacy`} className="ed-small max-w-[52em]">
+            Nothing is sent or saved by this page. The button prepares an email to {site.contact.name} at Stride Talent, which you send from your own
+            email app.
+          </p>
+        )}
         <button type="submit" className="ed-btn ed-btn-solid">
-          Prepare my email ✦
+          Prepare my email
         </button>
       </div>
     </form>

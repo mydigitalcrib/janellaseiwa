@@ -4,10 +4,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { chapters } from '../content/chapters.js'
 import { site } from '../content/site.js'
-import { chaptersWithPosts, videosFirst, visibleVideos } from '../content/videos.js'
+import { chaptersWithPosts, videoById, videosFirst, visibleVideos } from '../content/videos.js'
 import { Binder } from '../components/Binder.jsx'
 import { PlatformIcon } from '../components/Decor.jsx'
-import { Block, EdLink, IndexList, Page, SlashLine, Title, VideoTile } from '../components/Editorial.jsx'
+import { Block, Copy, EdLink, IndexList, Media, Page, SlashLine, Spread, Title, VideoTile } from '../components/Editorial.jsx'
+import { PhotoStrip } from '../components/Photos.jsx'
 import { usePageSize } from '../lib/book.jsx'
 import { useContent } from '../lib/content.jsx'
 import { useRouter, withBase } from '../lib/router.jsx'
@@ -36,38 +37,52 @@ function perPage(size) {
   return cols * (size.h >= 450 ? 2 : 1)
 }
 
-// What the chosen chapter is about, and the brands that fit it
-function ChapterNote({ chapter }) {
-  if (!chapter) {
-    return (
-      <div className="border-t border-velvet-night/40 pt-[0.5em]">
-        <p className="ed-label">For brands</p>
-        <p className="ed-small">
-          Each chapter is a content pillar. Pick one on the left to see what it covers and which brands fit it.
-        </p>
-      </div>
-    )
-  }
-  return (
-    <div className="border-t border-velvet-night/40 pt-[0.5em]" aria-live="polite">
-      <p className="ed-label">
-        {chapter.title}
-      </p>
-      <p className="ed-small">{chapter.short}</p>
-      <p className="ed-small mt-[0.4em]">
-        <b>Good fit for:</b> {chapter.brandFit.join(', ')}.
-      </p>
-    </div>
-  )
-}
+// One post stands for each chapter: pointing at it opens it up, pressing it picks the chapter
+const CHAPTER_POSTS = { 'love-and-laughter': 'tt-cant-get-enough', 'family-stories': 'ig-back-in-the-kitchen', creativity: 'cipher-iphone-wedding' }
 
 function Filters({ filters, set, sort, setSort, count, shown, total, chapterList }) {
+  const [point, setPoint] = useState(null)
+  const pictured = chapterList.filter((c) => CHAPTER_POSTS[c.id])
+  const chosen = pictured.findIndex((c) => c.id === filters.chapter)
   return (
-    <Page label="Watch me">
-      <div className="grid flex-1 gap-[1.3em] @2xl:grid-cols-[11.5em_1fr]">
-        <div className="flex flex-col justify-end gap-[1em]">
-          <div role="group" aria-label="Chapter">
-            <p className="ed-label">Her chapters</p>
+    <Spread label="Watch me" cols="minmax(0, 1fr) min(260cqh, 52%)">
+      <Copy>
+        <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[minmax(0,1fr)_11.5em]">
+          <div className="flex min-w-0 flex-col gap-[0.7em]">
+            <Title as="h1" word="Watch" script="me" />
+            <div role="group" aria-label="Platform">
+              <SlashLine
+                items={platformFilters.map((p) => ({
+                  key: p.id,
+                  label: p.label,
+                  count: count({ platform: p.id }),
+                  onClick: () => set({ platform: p.id }),
+                  pressed: filters.platform === p.id,
+                }))}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-[0.6em]">
+              <label className="ed-chip gap-[0.6em]">
+                Sort
+                <select value={sort} onChange={(e) => setSort(e.target.value)} className="bg-transparent uppercase">
+                  <option value="videos">Videos first</option>
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+              </label>
+              <p className="ed-small" aria-live="polite">
+                Showing {shown} of {total}
+              </p>
+            </div>
+            <div className="mt-auto flex flex-wrap gap-[0.5em]">
+              {site.socials.map((s) => (
+                <EdLink key={s.platform} to={s.url} external>
+                  <PlatformIcon platform={s.platform} className="ed-icon" /> {s.label}
+                </EdLink>
+              ))}
+            </div>
+          </div>
+          <div role="group" aria-label="Her chapters" className="self-end">
             <IndexList
               items={[
                 { key: 'all', label: 'All chapters', sup: count({ chapter: 'all' }), onClick: () => set({ chapter: 'all' }), pressed: filters.chapter === 'all' },
@@ -76,61 +91,30 @@ function Filters({ filters, set, sort, setSort, count, shown, total, chapterList
                   label: c.title,
                   sup: count({ chapter: c.id }),
                   onClick: () => set({ chapter: c.id }),
+                  onPoint: () => setPoint(pictured.indexOf(c)),
                   pressed: filters.chapter === c.id,
                 })),
               ]}
             />
           </div>
         </div>
-        <div className="flex min-w-0 flex-col gap-[0.8em]">
-          <div className="flex items-start justify-between gap-[1em]">
-            <div className="min-w-0">
-              <Title as="h1" word="Watch" script="me" />
-              <div role="group" aria-label="Platform" className="mt-[0.7em]">
-                <SlashLine
-                  items={platformFilters.map((p) => ({
-                    key: p.id,
-                    label: p.label,
-                    count: count({ platform: p.id }),
-                    onClick: () => set({ platform: p.id }),
-                    pressed: filters.platform === p.id,
-                  }))}
-                />
-              </div>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-[0.6em]">
-            <label className="ed-chip gap-[0.6em]">
-              Sort
-              <select value={sort} onChange={(e) => setSort(e.target.value)} className="bg-transparent uppercase">
-                <option value="videos">Videos first</option>
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-              </select>
-            </label>
-            <p className="ed-meta" aria-live="polite">
-              Showing <b>{shown}</b> of {total}
-            </p>
-          </div>
-          <div className="mt-auto grid gap-[0.9em] @2xl:grid-cols-[1.2fr_1fr] @2xl:items-end">
-            <div className="flex flex-col gap-[0.6em]">
-              <Block as="p">Reels, posts &amp; TikToks</Block>
-              <p className="ed-body max-w-[30em]">
-                Her sponsored posts and her studios’ work. Pick a chapter or a platform, then press a post to watch it.
-              </p>
-              <div className="flex flex-wrap gap-[0.5em]">
-                {site.socials.map((s) => (
-                  <EdLink key={s.platform} to={s.url} external>
-                    <PlatformIcon platform={s.platform} className="ed-icon" /> Follow on {s.label}
-                  </EdLink>
-                ))}
-              </div>
-            </div>
-            <ChapterNote chapter={chapters.find((c) => c.id === filters.chapter)} />
-          </div>
-        </div>
-      </div>
-    </Page>
+      </Copy>
+      <Media>
+        <PhotoStrip
+          label="Her chapters, in pictures"
+          active={point ?? Math.max(0, chosen)}
+          onActive={setPoint}
+          items={pictured.map((c) => ({
+            key: c.id,
+            video: videoById(CHAPTER_POSTS[c.id]),
+            caption: c.title,
+            label: `Show ${c.title}`,
+            pressed: filters.chapter === c.id,
+            onPress: () => set({ chapter: filters.chapter === c.id ? 'all' : c.id }),
+          }))}
+        />
+      </Media>
+    </Spread>
   )
 }
 

@@ -22,13 +22,14 @@ export const whyBrands = [
   },
 ]
 
+// `type`: the choice it ticks in the inquiry (inquiryOptions.types)
 export const formats = [
-  { title: 'Instagram Reels', text: 'Short videos with her own voiceover.' },
-  { title: 'TikTok videos', text: 'Couple and family videos made for TikTok.' },
-  { title: 'Carousels', text: 'Photo diaries and lists.' },
-  { title: 'Story sets', text: 'Polls, questions and behind the scenes.' },
-  { title: 'UGC and usage', text: 'Content for your own channels; usage terms by agreement.' },
-  { title: 'Photography and production', text: 'Through Cipher 5tudios: photography and iPhone videography for events and campaigns.' },
+  { title: 'Instagram Reels', type: 'Instagram Reel', text: 'Short videos with her own voiceover.' },
+  { title: 'TikTok videos', type: 'TikTok video', text: 'Couple and family videos made for TikTok.' },
+  { title: 'Carousels', type: 'Carousel', text: 'Photo diaries and lists.' },
+  { title: 'Story sets', type: 'Story set', text: 'Polls, questions and behind the scenes.' },
+  { title: 'UGC and usage', type: 'UGC / usage', text: 'Content for your own channels; usage terms by agreement.' },
+  { title: 'Photography and production', type: 'Event or campaign photography', text: 'Through Cipher 5tudios: photography and iPhone videography for events and campaigns.' },
 ]
 
 // Her studios' own posts: each plays on the site (videos.js) and links to the

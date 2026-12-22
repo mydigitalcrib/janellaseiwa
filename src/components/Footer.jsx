@@ -4,7 +4,8 @@ import { routes } from '../content/routes.js'
 import { site } from '../content/site.js'
 import { usePrefs } from '../lib/prefs.jsx'
 import { PlatformIcon } from './Decor.jsx'
-import { Block, DropCap, EdLink, Headline, IndexList, Page, Title } from './Editorial.jsx'
+import { Block, Copy, DropCap, EdLink, IndexList, Media, Spread, Title } from './Editorial.jsx'
+import { Pic, PhotoStrip } from './Photos.jsx'
 
 export function CalmSwitch({ className = '' }) {
   const { calm, setCalm } = usePrefs()
@@ -20,62 +21,61 @@ export function CalmSwitch({ className = '' }) {
 
 export function BackCover() {
   return (
-    <Page label="Back cover">
-      <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1fr_12em]">
-        <div className="flex flex-col gap-[0.9em]">
-          <Title word="Work" script="together" />
-          <Headline as="p">
-            Get in <em>touch</em>
-          </Headline>
-          <p className="ed-body max-w-[30em]">
-            All partnerships are handled by {site.contact.name}, {site.contact.role}.
-          </p>
-          <div className="flex flex-wrap gap-[0.6em]">
-            <EdLink to="/work-with-me#inquiry" solid>
-              Start a brand inquiry
-            </EdLink>
-            <EdLink to={`mailto:${site.contact.email}`}>Email {site.contact.name}</EdLink>
-          </div>
+    <Spread label="Back cover" cols="minmax(0, 1fr) 13em min(88cqh, 26%)">
+      <Copy className="gap-[0.8em]">
+        <Title word="Work" script="together" />
+        <p className="ed-body max-w-[30em]">
+          All partnerships are handled by {site.contact.name}, {site.contact.role}.
+        </p>
+        <div className="mt-auto flex flex-wrap gap-[0.6em]">
+          <EdLink to="/work-with-me#inquiry" solid>
+            Start a brand inquiry
+          </EdLink>
+          <EdLink to={`mailto:${site.contact.email}`}>Email {site.contact.name}</EdLink>
         </div>
-        <nav aria-label="Every page" className="self-end">
+      </Copy>
+      <Copy>
+        <nav aria-label="Every page" className="mt-auto">
           <IndexList
             items={routes
               .filter((r) => !r.hidden)
               .map((r) => ({ key: r.key, label: r.nav, to: r.path }))}
           />
         </nav>
-      </div>
-    </Page>
+      </Copy>
+      <Media>
+        <Pic name="magenta" />
+      </Media>
+    </Spread>
   )
 }
 
 export function InsideBackCover() {
   return (
-    <Page label="Inside back cover">
-      <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1.25fr_1fr]">
-        <div className="flex flex-col gap-[0.9em]">
-          <Block>Follow Janella</Block>
-          <ul className="flex flex-wrap gap-[0.6em]">
-            {site.socials.map((s) => (
-              <li key={s.platform}>
-                <EdLink to={s.url} external>
-                  <PlatformIcon platform={s.platform} className="ed-icon" /> {s.label} {s.handle}
-                </EdLink>
-              </li>
-            ))}
-          </ul>
-          <DropCap>
-            Her newest videos are on Instagram and TikTok. Her studios, CensoredVisions and Cipher 5tudios, have their own pages under
-            Beyond the camera.
-          </DropCap>
-        </div>
-        <div className="flex flex-col justify-between gap-[0.9em]">
+    <Spread label="Inside back cover" cols="minmax(0, 1fr) min(240cqh, 54%)">
+      <Copy className="gap-[0.8em]">
+        <Block>Follow Janella</Block>
+        <ul className="flex flex-wrap gap-[0.6em]">
+          {site.socials.map((s) => (
+            <li key={s.platform}>
+              <EdLink to={s.url} external>
+                <PlatformIcon platform={s.platform} className="ed-icon" /> {s.label} {s.handle}
+              </EdLink>
+            </li>
+          ))}
+        </ul>
+        <DropCap>
+          Her newest videos are on Instagram and TikTok. Her studios, CensoredVisions and Cipher 5tudios, have their own pages under Beyond the
+          camera.
+        </DropCap>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-[0.8em]">
           <CalmSwitch />
-          <p className="ed-meta">
-            © 2026 {site.name} · No tracking on this site
-          </p>
+          <p className="ed-small">© 2026 {site.name}. No tracking on this site.</p>
         </div>
-      </div>
-    </Page>
+      </Copy>
+      <Media>
+        <PhotoStrip items={[{ photo: 'braids' }, { photo: 'garden' }, { photo: 'gold' }]} start={1} label="Portraits of Janella" />
+      </Media>
+    </Spread>
   )
 }

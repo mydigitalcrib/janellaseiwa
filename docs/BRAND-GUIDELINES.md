@@ -111,6 +111,8 @@ condensed headline 1.95em · index 1.1–1.35em · captions 0.56em · paragraphs
   over and the new section opens underneath (backwards, it turns back down).
 - Turning: mouse wheel or trackpad, a swipe on phones, ↓ / ↑ / Page Down / Page Up /
   Space, or the arrows on the bottom line.
+- Photos develop like prints when their page opens (1.5 s, once). Panels in a strip glide open (0.75 s).
+- A page corner lifts when pointed at, and can be pulled over the rings by hand.
 - `prefers-reduced-motion`: pages change instantly. The Calm switch: the spreads one
   under the other, no animation at all.
 - Nothing flashes more than three times a second.
@@ -121,8 +123,9 @@ Funny first, honest second, warm always. Short sentences, British spelling, her 
 words in quotation marks with a link to the post. Never invent facts, figures,
 partnerships or quotes.
 
-## Photography direction (for the placeholders)
+## Photography direction
 
 Natural light, warm skin tones, real moments over posed ones. Editorial portraits of
 Janella; candid couple moments; her behind the camera. **No identifiable photos of
 her baby** (hands, silhouettes, from behind only), no locations or routines.
+Photos run to the edge of the page, tall and side by side, never as small thumbnails in thin frames.

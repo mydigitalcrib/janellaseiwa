@@ -1,9 +1,10 @@
 # The Janella Diaries
 
-Janella Ihebuzor's (@janellaseiwa) personal website: a proposal by Stride Talent,
-**not published**. Made on 8 December 2026 for Michelle (talent manager).
+Janella Ihebuzor's (@janellaseiwa) personal website, by Stride Talent. Made on
+8 December 2026 for Michelle (talent manager); live at
+https://mydigitalcrib.github.io/janellaseiwa/ (every push to `main` publishes it).
 
-The site is an open ring binder lying on a blurred dark-red background, after
+The site is an open ring binder lying on a flat plum background, after
 Michelle's reference photo (9 Dec 2026): two pages at a time, one above and one
 below four silver rings, the lower one in a clear plastic sleeve. Scrolling past the
 end lifts the lower page over the rings; its back becomes the new upper page and the
@@ -22,6 +23,7 @@ How to move around:
 - **Scroll** (mouse wheel or trackpad) to turn the page. A page with more on it
   scrolls first (upper page, then lower page), then turns. On a phone, **swipe up**.
 - Keys: ↓ ↑, Page Down / Page Up, Space. Or the arrows on the bottom line.
+- **Page corners**: pull the folded corner over the rings to turn the page by hand, or click it.
 - **Calm** (top right): the spreads one under the other, no animation.
 - **The background** (Janella, 16 Dec 2026): one flat plum, #6D4C55 (`--desk` in `index.css`, `desk`
   in `src/design/tokens.js`). It replaced the walnut table.
@@ -54,6 +56,21 @@ Index and list titles are all in the same serif. Selected work has her nine choi
 page and videos on the next. Her Instagram figures are in `src/content/audience.js`: to update them,
 replace every figure together, and the dates.
 
+## Her photos, and pages that answer back (22 Dec 2026)
+
+Michelle sent Janella's own photos and asked for a much more interactive site.
+- **Photos**: 17 of them, in `public/photos/` (two sizes each, no location or camera data). Name, crop focus,
+  caption and description are in `src/content/photos.js`; `tests/photos.test.mjs` checks them. The Instagram
+  screenshots are gone. Left out on purpose: anything showing her baby, readable plates or venue
+  signs.
+- **Photo strips** (`PhotoStrip` in `Photos.jsx`): point at a panel to open it, click it to see it whole. Lists beside
+  a strip open its panels too (chapters on the cover, roles on About).
+- **Viewer** (`PhotoViewer.jsx`, `VideoModal.jsx`): arrows, swipe, Escape.
+- **Loose prints** (About): drag them around, or shuffle them.
+- **Why brands love working with her** and the studios' project lists change the picture beside them.
+- **The inquiry** is a letter with blanks to fill in; a format on Work with me opens it already chosen.
+- Her Instagram figures count up the first time they are seen.
+
 ## Less "machine-made" (Michelle, 9 Dec 2026)
 
 Michelle asked for everything that made the site look AI-made to go. Removed: the "From her
@@ -74,10 +91,12 @@ wording was rewritten in plainer words, with the same facts.
 | Work with me (formats, selected work, inquiry options) | `src/content/work.js` |
 | Her studios | `src/content/studios.js` |
 | Media-kit numbers (placeholders) | `src/content/analytics.js` |
+| Her photos (captions, descriptions, crop) | `src/content/photos.js` |
 | Photos still needed, fonts, sources | `src/content/assets.js` → `npm run manifest` |
 | Colours, fonts, motion | `src/design/tokens.js` and `src/styles/index.css` |
 | The binder (page turns, rings, sleeve) | `src/components/Binder.jsx`, `src/components/Layout.jsx` |
-| The page kit (titles, index, photos, captions, buttons) | `src/components/Editorial.jsx` |
+| The page kit (titles, index, page layouts, buttons) | `src/components/Editorial.jsx` |
+| Photo strips, loose prints, the photo viewer | `src/components/Photos.jsx`, `src/components/PhotoViewer.jsx` |
 | The accent colour of the pages | `--accent` in `src/styles/index.css` (now Blushed Earth) |
 
 ## Rules this site keeps
@@ -85,12 +104,8 @@ wording was rewritten in plainer words, with the same facts.
 - **All brand contact goes to Michelle** (michelle.s@stride-social.com), never to
   Janella's own email. The inquiry form builds a letter in the visitor's own email
   app: nothing is sent to any other service.
-- Photos: 6 slots show stand-in screenshots from her public Instagram (Michelle's
-  request, 9 Dec 2026, for the proposal only), cropped so no caption text shows and
-  marked "From her Instagram". The other 4 slots (camera, motherhood, the two studios)
-  are hidden until a photo arrives: give the slot a `photo` in `src/content/assets.js`
-  and it appears. All of them wait for Janella's OK (`docs/ASSET-MANIFEST.md`). Never
-  photos of her baby.
+- Photos: only the ones Janella sent (`src/content/photos.js`), without location or camera data.
+  Never photos of her baby. The originals never go in this repository.
 - Only Janella's ads (sponsored posts) and her studios' work are on the site (Michelle,
   9 Dec 2026); her other posts and 3 non-ad TikTok files are kept in
   `_previous-designs/non-ad-posts-2026-12-09/`. 3 sponsored posts are hosted as files in

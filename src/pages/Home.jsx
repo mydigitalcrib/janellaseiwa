@@ -1,90 +1,76 @@
 // Home: the first spread of the binder (Michelle's portfolio reference, 9 Dec 2026).
+import { useState } from 'react'
 import { intro } from '../content/about.js'
 import { chapters } from '../content/chapters.js'
 import { site } from '../content/site.js'
-import { chaptersWithPosts } from '../content/videos.js'
+import { chaptersWithPosts, videoById } from '../content/videos.js'
 import { Binder } from '../components/Binder.jsx'
-import { Block, DropCap, EdLink, Headline, IndexList, More, Page, Photo, Shot, Title, VideoTile } from '../components/Editorial.jsx'
+import { Block, Copy, DropCap, EdLink, Headline, IndexList, Media, Spread, Title } from '../components/Editorial.jsx'
+import { PhotoStrip } from '../components/Photos.jsx'
 import { useContent } from '../lib/content.jsx'
 
-// Two of her sponsored videos on the cover, so brands see her work straight away
-const COVER_VIDEOS = ['ig-back-in-the-kitchen', 'tt-cant-get-enough']
+// Her photos, and two of her sponsored videos so brands see her work straight away
+// (Michelle, 9 Dec 2026: her profile photo is on the cover too)
+const COVER = [
+  { photo: 'diner', caption: site.name },
+  { photo: 'church', chapter: 'love-and-laughter' },
+  { video: videoById('ig-back-in-the-kitchen'), note: 'Sponsored', chapter: 'family-stories' },
+  { photo: 'camera', chapter: 'creativity' },
+  { video: videoById('tt-cant-get-enough'), note: 'Sponsored' },
+  { photo: 'look-up' },
+]
 
 function Cover() {
   const { videos } = useContent()
-  const cover = COVER_VIDEOS.map((id) => videos.find((v) => v.id === id)).filter(Boolean)
   const withPosts = chaptersWithPosts(videos, site.privacy)
+  const [point, setPoint] = useState(null) // the panel a chapter in the list points at
   return (
-    <Page label="The Janella Diaries">
-      <div className="grid flex-1 gap-[1.3em] @2xl:grid-cols-[11em_1fr]">
-        <div className="flex flex-col justify-end gap-[1em]">
-          <IndexList
-            label="Her chapters"
-            className="hidden @2xl:block"
-            items={chapters
-              .filter((c) => withPosts.has(c.id))
-              .map((c) => ({ key: c.id, label: c.title, to: `/watch?chapter=${c.id}` }))}
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-[0.9em]">
-          <div className="flex items-start justify-between gap-[1em]">
-            <div className="min-w-0">
-              <Title as="h1" word="Janella" script="Diaries" />
-              <p className="ed-body mt-[0.6em] max-w-[34em]">
-                Family, motherhood and lifestyle creator on Instagram and TikTok.
-              </p>
-            </div>
-            <More to="/about" className="hidden @lg:inline-flex">
-              Her story
-            </More>
-          </div>
-          <div className="grid flex-1 grid-cols-2 gap-[0.8em] @2xl:min-h-0 @2xl:grid-cols-[1fr_1.25fr_0.8fr_1fr]">
-            <Shot fill assetId="ph-cover-profile" tone="rose" title="Janella Ihebuzor" place={site.handle} />
-            <div className="flex min-h-0 flex-col gap-[0.6em]">
-              <Block as="p" className="!text-[1.45em]">
-                Digital creator &amp; storyteller
-              </Block>
-              <div className="relative min-h-[7em] flex-1">
-                <Photo assetId="ph-hero-couple" tone="night" className="h-full" />
-              </div>
-            </div>
-            {cover.map((v) => (
-              <VideoTile key={v.id} video={v} list={cover} className="hidden @2xl:flex" />
-            ))}
-          </div>
-        </div>
-      </div>
-    </Page>
+    <Spread label="The Janella Diaries" cols="minmax(0, 1fr) 63%">
+      <Copy className="gap-[0.45em]">
+        <Title as="h1" word="Janella" script="Diaries" />
+        <Block as="p" className="!text-[1.55em]">
+          Digital creator &amp; storyteller
+        </Block>
+        <p className="ed-body mb-[0.2em]">Family, motherhood and lifestyle creator on Instagram and TikTok.</p>
+        <IndexList
+          label="Her chapters"
+          className="mt-auto"
+          items={chapters
+            .filter((c) => withPosts.has(c.id))
+            .map((c) => ({
+              key: c.id,
+              label: c.title,
+              to: `/watch?chapter=${c.id}`,
+              onPoint: () => setPoint(COVER.findIndex((i) => i.chapter === c.id)),
+            }))}
+        />
+      </Copy>
+      <Media>
+        <PhotoStrip items={COVER} label="Janella in pictures" active={point ?? undefined} onActive={() => setPoint(null)} riffle={point === null} />
+      </Media>
+    </Spread>
   )
 }
 
 function Intro() {
   return (
-    <Page label="Meet Janella">
-      <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1.4fr_1fr]">
-        <div className="flex min-h-0 flex-col gap-[0.8em]">
-          <Headline>
-            Meet <em>Janella</em>
-          </Headline>
-          <div className="flex min-h-[6em] flex-1 gap-[0.7em]">
-            <div className="relative flex-[1.5]">
-              <Photo assetId="ph-about-couple" tone="night" className="h-full" />
-            </div>
-            <Photo assetId="ph-wedding" tone="ivory" className="h-full flex-1" />
-          </div>
-          <DropCap>{intro.bio}</DropCap>
+    <Spread label="Meet Janella" cols="min(215cqh, 50%) minmax(0, 1fr)">
+      <Media>
+        <PhotoStrip items={[{ photo: 'garden' }, { photo: 'magenta' }, { photo: 'headshot' }]} start={1} label="Portraits of Janella" />
+      </Media>
+      <Copy>
+        <Headline>
+          Meet <em>Janella</em>
+        </Headline>
+        <DropCap className="mt-[0.7em] max-w-[52em] !text-[0.8em]">{intro.bio}</DropCap>
+        <div className="mt-auto flex flex-wrap gap-[0.5em] pt-[0.8em]">
+          <EdLink to="/about" solid>
+            About her
+          </EdLink>
+          <EdLink to="/work-with-me">Work with me</EdLink>
         </div>
-        <div className="flex min-h-[12em] flex-col">
-          <Photo assetId="ph-about-portrait" tone="gold" className="min-h-[6em] flex-1" />
-          <div className="mt-[0.8em] flex flex-wrap gap-[0.5em]">
-            <EdLink to="/about" solid>
-              About her
-            </EdLink>
-            <EdLink to="/work-with-me">Work with me</EdLink>
-          </div>
-        </div>
-      </div>
-    </Page>
+      </Copy>
+    </Spread>
   )
 }
 

@@ -1,90 +1,110 @@
 // About Janella: three spreads. Facts only from her public profiles and posts
 // (docs/RESEARCH-AUDIT.md lists the post behind each quote).
+import { useState } from 'react'
 import { creative, growth, intro, motherhood, relationships, roles, timeline, values } from '../content/about.js'
-import { site } from '../content/site.js'
+import { album } from '../content/photos.js'
+import { videoById } from '../content/videos.js'
 import { Binder } from '../components/Binder.jsx'
-import { Block, DropCap, EdLink, Headline, IndexList, Kicker, More, Page, Photo, Shot, SlashLine, Title, hasPhoto } from '../components/Editorial.jsx'
+import { Block, Copy, DropCap, EdLink, Headline, IndexList, Media, Page, SlashLine, Spread, Title } from '../components/Editorial.jsx'
+import { Pic, PhotoStrip, Prints, PhotoImg } from '../components/Photos.jsx'
+import { usePhotoViewer } from '../components/PhotoViewer.jsx'
+import { useVideoModal } from '../components/VideoModal.jsx'
+import { mediaUrl } from '../content/videos.js'
+
+// One photo for each thing she is: pointing at a word opens its photo, and back
+const ROLE_PHOTOS = { Wife: 'lift', 'New mum': 'braids', Daughter: 'hug', Photographer: 'camera-2', 'Studio founder': 'sofa' }
 
 function Opening() {
+  const [at, setAt] = useState(0)
   return (
-    <Page label="About Janella">
-      <div className="grid flex-1 gap-[1.3em] @2xl:grid-cols-[10.5em_1fr]">
-        <div className="flex flex-col justify-end gap-[1em]">
-          <IndexList label="Who she is" className="hidden @2xl:block" items={roles.map((r) => ({ key: r, label: r }))} />
-        </div>
-        <div className="flex min-w-0 flex-col gap-[0.9em]">
-          <div className="flex items-start justify-between gap-[1em]">
-            <div className="min-w-0">
-              <Title as="h1" word="About" script="Janella" />
-              <SlashLine className="mt-[0.7em]" items={values.map((v) => ({ key: v.title, label: v.title }))} />
-            </div>
-            <More to="/watch" className="hidden @lg:inline-flex">
-              Her posts
-            </More>
-          </div>
-          <div
-            className={`grid flex-1 grid-cols-2 gap-[0.8em] @2xl:min-h-0 ${hasPhoto('ph-about-camera') ? '@2xl:grid-cols-[1.05fr_1.3fr_1fr]' : '@2xl:grid-cols-[1fr_1.4fr]'}`}
-          >
-            <Shot fill assetId="ph-about-portrait" tone="rose" title={site.name} place={site.handle} />
-            <div className="flex min-h-0 flex-col gap-[0.7em]">
-              <Block as="p">The girl behind the diary</Block>
-              <div className="relative min-h-[6em] flex-1">
-                <Photo assetId="ph-about-couple" tone="night" className="h-full" />
-              </div>
-            </div>
-            <Shot fill className="hidden @2xl:flex" assetId="ph-about-camera" tone="sage" title="CensoredVisions · Cipher 5tudios" />
-          </div>
-        </div>
-      </div>
-    </Page>
+    <Spread label="About Janella" cols="minmax(0, 1fr) 62%">
+      <Copy className="gap-[0.6em]">
+        <Title as="h1" word="About" script="Janella" />
+        <SlashLine items={values.map((v) => ({ key: v.title, label: v.title }))} />
+        <IndexList
+          label="Who she is"
+          className="mt-auto"
+          items={roles.map((r, i) => ({ key: r, label: r, onClick: () => setAt(i), onPoint: () => setAt(i), pressed: at === i }))}
+        />
+      </Copy>
+      <Media>
+        <PhotoStrip label="Who she is, in photos" active={at} onActive={setAt} items={roles.map((r) => ({ key: r, photo: ROLE_PHOTOS[r], caption: r }))} />
+      </Media>
+    </Spread>
   )
 }
 
 function Story() {
   return (
-    <Page label="Her story">
-      <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1.4fr_1fr]">
-        <div className="flex min-h-0 flex-col gap-[0.8em]">
-          <Headline>
-            Married in 2024, <em>a mum</em> since 2026
-          </Headline>
-          <div className="flex min-h-[6em] flex-1 gap-[0.7em]">
-            <div className="relative flex-[1.5]">
-              <Photo assetId="ph-hero-couple" tone="night" className="h-full" />
-            </div>
-            <Photo assetId="ph-about-motherhood" tone="rose" className="h-full flex-1" />
-          </div>
-          <DropCap>{intro.bio}</DropCap>
+    <Spread label="Her story" cols="minmax(0, 1fr) min(215cqh, 50%)">
+      <Copy>
+        <Headline>
+          Married in 2024, <em>a mum</em> since 2026
+        </Headline>
+        <DropCap className="mt-[0.7em] max-w-[52em] !text-[0.8em]">{intro.bio}</DropCap>
+        <div className="mt-auto flex flex-wrap gap-[0.5em] pt-[0.8em]">
+          <EdLink to="/watch" solid>
+            Watch her posts →
+          </EdLink>
+          <EdLink to="/work-with-me">Work with her</EdLink>
         </div>
-        <div className="flex min-h-[12em] flex-col">
-          <Photo assetId="ph-hero-portrait" tone="gold" className="min-h-[6em] flex-1" />
-          <div className="mt-[0.8em] flex flex-wrap gap-[0.5em]">
-            <EdLink to="/watch" solid>
-              Watch her posts →
-            </EdLink>
-            <EdLink to="/work-with-me">Work with her</EdLink>
-          </div>
-        </div>
-      </div>
-    </Page>
+      </Copy>
+      <Media>
+        <PhotoStrip items={[{ photo: 'veil' }, { photo: 'cake' }, { photo: 'morning' }]} start={1} label="Her wedding day" />
+      </Media>
+    </Spread>
+  )
+}
+
+// Entries with something to show: her photo or her studios' own post, opened from the entry
+const TIMELINE_MEDIA = {
+  CensoredVisions: { video: 'cv-launch-film' },
+  Married: { photo: 'cake', list: ['cake', 'veil', 'hug', 'morning'] },
+  'Cipher 5tudios’ first year': { video: 'cipher-first-year' },
+}
+
+function Moment({ entry }) {
+  const media = TIMELINE_MEDIA[entry.title]
+  const { open: openPhoto } = usePhotoViewer()
+  const { open: openVideo } = useVideoModal()
+  const video = media?.video && videoById(media.video)
+  const text = (
+    <>
+      <span className="ed-meta block !text-[0.6em] !text-[var(--accent)]">{entry.when}</span>
+      <span className="ed-index-serif mt-[0.15em] block">{entry.title}</span>
+      <span className="ed-small mt-[0.25em] block">{entry.text}</span>
+    </>
+  )
+  if (!media) return <li className="moment">{text}</li>
+  return (
+    <li>
+      <button
+        type="button"
+        className="moment has-media"
+        onClick={(e) => (video ? openVideo(video, [video], e.currentTarget) : openPhoto(media.photo, media.list, e.currentTarget.querySelector('.moment-pic')))}
+      >
+        <span className="min-w-0">{text}</span>
+        <span className="moment-pic">
+          {video ? <img src={mediaUrl(video.poster)} alt="" draggable="false" style={{ objectPosition: video.focus }} /> : <PhotoImg name={media.photo} sizes="8vw" />}
+          {video && (
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          )}
+        </span>
+        <span className="sr-only">{video ? `(watch “${video.title}”)` : '(see the photos)'}</span>
+      </button>
+    </li>
   )
 }
 
 function Timeline() {
   return (
     <Page label="Timeline">
-      <div className="flex items-start justify-between gap-[1em]">
-        <div>
-          <Title word="Diary" script="timeline" className="mt-[0.3em] !text-[2.5em]" />
-        </div>
-      </div>
-      <ol className="mt-[0.6em] grid flex-1 gap-x-[1.2em] gap-y-[0.6em] @md:grid-cols-2 @2xl:grid-cols-3">
+      <Title word="Diary" script="timeline" className="!text-[2.3em]" />
+      <ol className="mt-[0.6em] grid flex-1 gap-x-[1.4em] gap-y-[0.5em] @md:grid-cols-2 @2xl:grid-cols-3">
         {timeline.map((t) => (
-          <li key={t.title} className="flex flex-col gap-[0.2em] border-t border-velvet-night/45 pt-[0.4em]">
-            <p className="ed-meta !text-[0.6em] !text-[var(--accent)]">{t.when}</p>
-            <h3 className="ed-index-serif">{t.title}</h3>
-            <p className="ed-small">{t.text}</p>
-          </li>
+          <Moment key={t.title} entry={t} />
         ))}
       </ol>
     </Page>
@@ -93,56 +113,65 @@ function Timeline() {
 
 function Together() {
   return (
-    <Page label="Doing life together">
-      <div className="grid flex-1 gap-[1.4em] @2xl:grid-cols-[1fr_1fr]">
-        <section className="grid gap-[0.9em] @md:grid-cols-[1fr_9em]" aria-labelledby="about-together">
-          <div className="flex flex-col gap-[0.6em]">
-            <Kicker lines={['Marriage']} />
-            <Title word="Life" script="together" id="about-together" />
+    <Spread label="Doing life together" cols="min(95cqh, 26%) minmax(0, 1fr)">
+      <Media>
+        <Pic name="selfie" list={['selfie', 'church', 'lift', 'cake']} />
+      </Media>
+      <Copy>
+        <div className="grid flex-1 gap-[1.6em] @2xl:grid-cols-[1.1fr_1fr]">
+          <section className="flex flex-col gap-[0.6em]" aria-labelledby="about-together">
+            <Title word="Life" script="together" id="about-together" className="!text-[2.6em]" />
             <p className="ed-body">{relationships.text}</p>
             <blockquote className="ed-quote text-[1.05em]">“{relationships.quote}”</blockquote>
-          </div>
-          <Photo assetId="ph-about-couple" tone="night" className="aspect-[4/5] @md:aspect-auto @md:h-full" />
-        </section>
-        <section className={`grid gap-[0.9em] ${hasPhoto('ph-about-motherhood') ? '@md:grid-cols-[9em_1fr]' : ''}`} aria-labelledby="about-mum">
-          <Photo assetId="ph-about-motherhood" tone="rose" className="aspect-[4/5] @md:aspect-auto @md:h-full" />
-          <div className="flex flex-col gap-[0.6em]">
+          </section>
+          <section className="flex flex-col gap-[0.6em]" aria-labelledby="about-mum">
             <Block id="about-mum">{motherhood.title}</Block>
             <p className="ed-body">{motherhood.text}</p>
             <blockquote className="ed-quote text-[1.05em]">“{motherhood.quote}”</blockquote>
-          </div>
-        </section>
-      </div>
-    </Page>
+          </section>
+        </div>
+      </Copy>
+    </Spread>
   )
 }
 
 function Creative() {
   return (
-    <Page label="Also a photographer">
-      <div className={`grid flex-1 gap-[1.4em] ${hasPhoto('ph-about-camera') ? '@2xl:grid-cols-[1.3fr_1fr]' : ''}`}>
-        <div className="flex flex-col gap-[0.5em]">
-          <Headline>
-            Also a <em>photographer</em>
-          </Headline>
-          <DropCap>{creative.text}</DropCap>
-          <div>
-            <EdLink to="/beyond-the-camera" solid>
-              Beyond the camera →
-            </EdLink>
-          </div>
-          <div className="mt-auto border-t border-velvet-night/45 pt-[0.6em]">
-            <h3 className="ed-index-serif">{growth.title}</h3>
-            <p className="ed-small mt-[0.3em]">{growth.text}</p>
-            <blockquote className="ed-quote mt-[0.4em] text-[1em]">“{growth.quote}”</blockquote>
-          </div>
+    <Spread label="Also a photographer" cols="minmax(0, 1fr) min(150cqh, 44%)">
+      <Copy className="gap-[0.6em]">
+        <Headline>
+          Also a <em>photographer</em>
+        </Headline>
+        <DropCap>{creative.text}</DropCap>
+        <div>
+          <EdLink to="/beyond-the-camera" solid>
+            Beyond the camera →
+          </EdLink>
         </div>
-        {hasPhoto('ph-about-camera') && (
-          <div className="flex min-h-[12em] flex-col">
-            <Photo assetId="ph-about-camera" tone="sage" className="min-h-[6em] flex-1" />
-          </div>
-        )}
+        <div className="mt-auto border-t border-velvet-night/45 pt-[0.6em]">
+          <h3 className="ed-index-serif">{growth.title}</h3>
+          <p className="ed-small mt-[0.3em]">{growth.text}</p>
+          <blockquote className="ed-quote mt-[0.4em] text-[1em]">“{growth.quote}”</blockquote>
+        </div>
+      </Copy>
+      <Media>
+        <PhotoStrip items={[{ photo: 'camera' }, { photo: 'camera-2' }]} label="Janella at work" />
+      </Media>
+    </Spread>
+  )
+}
+
+function Album() {
+  const [round, setRound] = useState(0)
+  return (
+    <Page label="Photo album" className="is-album">
+      <div className="album-head">
+        <Title word="Loose" script="prints" className="!text-[2.1em]" />
+        <button type="button" className="ed-more album-shuffle" onClick={() => setRound((r) => r + 1)}>
+          Shuffle
+        </button>
       </div>
+      <Prints names={album} round={round} />
     </Page>
   )
 }
@@ -155,6 +184,7 @@ export default function About() {
       <Timeline key="timeline" />
       <Together key="together" />
       <Creative key="creative" />
+      <Album key="album" />
     </Binder>
   )
 }

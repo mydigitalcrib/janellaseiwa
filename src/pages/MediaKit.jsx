@@ -8,49 +8,41 @@ import { formats } from '../content/work.js'
 import { AnalyticsPanel, analyticsPreviewAllowed } from '../components/AnalyticsSection.jsx'
 import { Binder } from '../components/Binder.jsx'
 import { StatAudience, StatTotals, StatsDate } from '../components/InstagramStats.jsx'
-import { DropCap, EdLink, Headline, IndexList, Page, Photo, SlashLine, Title } from '../components/Editorial.jsx'
+import { Copy, EdLink, Headline, IndexList, Media, Page, SlashLine, Spread, Title } from '../components/Editorial.jsx'
+import { Pic } from '../components/Photos.jsx'
 
 const kitLink = `/work-with-me?type=${encodeURIComponent('Media kit request')}#inquiry`
 
 function Front({ showFull }) {
   return (
-    <Page label="Media kit">
-      <div className="grid flex-1 gap-[1.3em] @2xl:grid-cols-[11em_1fr]">
-        <div className="flex flex-col justify-end gap-[1em]">
-          <IndexList label="Content pillars" className="hidden @2xl:block" items={chapters.map((c) => ({ key: c.id, label: c.title, sup: c.number }))} />
-        </div>
-        <div className="flex min-w-0 flex-col gap-[0.8em]">
-          <div className="flex items-start justify-between gap-[1em]">
-            <div className="min-w-0">
-              <Title as="h1" word="Media" script="kit" />
-              <p className="ed-meta mt-[0.6em]">
-                {site.name} / {site.handle} / {site.niche} / {site.basedIn}
-              </p>
-            </div>
-            {showFull && (
-              <button type="button" className="ed-btn ed-btn-solid no-print shrink-0" onClick={() => window.print()}>
-                Print or save as PDF
-              </button>
-            )}
-          </div>
-          <div className="grid flex-1 gap-[0.9em] @2xl:min-h-0 @2xl:grid-cols-[1.3fr_1fr]">
-            <div className="flex flex-col gap-[0.6em]">
-              <DropCap>{site.tagline}</DropCap>
-              <p className="ed-label !mb-0">Formats</p>
-              <SlashLine items={formats.map((f) => ({ key: f.title, label: f.title }))} />
-              <p className="ed-small mt-auto border-t border-velvet-night/45 pt-[0.5em]">
-                Partnerships: {site.contact.name}, {site.contact.role} ·{' '}
-                <a className="underline" href={`mailto:${site.contact.email}`}>
-                  {site.contact.email}
-                </a>{' '}
-                · Rates on request
-              </p>
-            </div>
-            <Photo assetId="ph-work-portrait" tone="gold" className="aspect-[4/5] @2xl:aspect-auto @2xl:h-full" />
-          </div>
-        </div>
-      </div>
-    </Page>
+    <Spread label="Media kit" cols="minmax(0, 1fr) 12em min(88cqh, 26%)">
+      <Copy className="gap-[0.7em]">
+        <Title as="h1" word="Media" script="kit" />
+        <p className="ed-meta">
+          {site.name} / {site.handle} / {site.niche} / {site.basedIn}
+        </p>
+        <p className="ed-body">{site.tagline}</p>
+        <SlashLine items={formats.map((f) => ({ key: f.title, label: f.title }))} />
+        <p className="ed-small mt-auto border-t border-velvet-night/45 pt-[0.5em]">
+          Partnerships: {site.contact.name}, {site.contact.role} ·{' '}
+          <a className="underline" href={`mailto:${site.contact.email}`}>
+            {site.contact.email}
+          </a>{' '}
+          · Rates on request
+        </p>
+      </Copy>
+      <Copy className="gap-[0.8em]">
+        {showFull && (
+          <button type="button" className="ed-btn ed-btn-solid no-print" onClick={() => window.print()}>
+            Save as PDF
+          </button>
+        )}
+        <IndexList label="Content pillars" className="mt-auto" items={chapters.map((c) => ({ key: c.id, label: c.title }))} />
+      </Copy>
+      <Media>
+        <Pic name="sofa" list={['sofa', 'headshot', 'diner', 'magenta']} />
+      </Media>
+    </Spread>
   )
 }
 

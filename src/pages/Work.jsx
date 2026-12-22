@@ -1,97 +1,96 @@
 // Work with me: the brand-facing pages. Brands are named only for the sponsorships
 // Michelle confirmed (videos.js `sponsor`); other tagged brands are never shown as
 // partners. All brand contact goes to Michelle at Stride Talent.
+import { useState } from 'react'
 import { chapters } from '../content/chapters.js'
 import { site } from '../content/site.js'
 import { chaptersWithPosts, videoById, visibleVideos } from '../content/videos.js'
 import { credits, formats, selectedWork, whyBrands } from '../content/work.js'
 import { Binder } from '../components/Binder.jsx'
-import { Block, EdLink, Headline, IndexList, Kicker, More, Page, Photo, Shot, SlashLine, Title, VideoTile } from '../components/Editorial.jsx'
+import { ArrowUpRight, Block, Copy, EdLink, Headline, Media, More, Page, SlashLine, Spread, Title, VideoTile } from '../components/Editorial.jsx'
 import { InquiryBuilder } from '../components/InquiryBuilder.jsx'
 import { StatAudience, StatTotals, StatsDate } from '../components/InstagramStats.jsx'
+import { Pic, PhotoStrip } from '../components/Photos.jsx'
 import { useContent } from '../lib/content.jsx'
 import { formatDate, platformLabel } from '../lib/embeds.js'
+import { Link } from '../lib/router.jsx'
 
 const kitLink = `/work-with-me?type=${encodeURIComponent('Media kit request')}#inquiry`
+
+// A format opens the inquiry with that format already picked
+const formatLink = (f) => `/work-with-me?type=${encodeURIComponent(f.type)}#inquiry`
 
 function Opening() {
   const { videos } = useContent()
   const withPosts = chaptersWithPosts(videos, site.privacy)
   return (
-    <Page label="Work with me">
-      <div className="grid flex-1 gap-[1.3em] @2xl:grid-cols-[11em_1fr]">
-        <div className="flex flex-col justify-end gap-[1em]">
-          <IndexList label="Formats" className="hidden @2xl:block" items={formats.map((f) => ({ key: f.title, label: f.title }))} />
+    <Spread label="Work with me" cols="minmax(0, 1fr) min(250cqh, 58%)">
+      <Copy className="gap-[0.7em]">
+        <Title as="h1" word="Work" script="with me" />
+        <SlashLine label="Content pillars" items={chapters.map((c) => ({ key: c.id, label: c.title, to: withPosts.has(c.id) ? `/watch?chapter=${c.id}` : undefined }))} />
+        <p className="ed-body max-w-[34em]">Reels and TikToks about marriage, motherhood and family life, from a creator who also runs a photography studio.</p>
+        <p className="ed-small">
+          Partnerships are managed by {site.contact.name}, {site.contact.role}:{' '}
+          <a className="underline" href={`mailto:${site.contact.email}`}>
+            {site.contact.email}
+          </a>
+        </p>
+        <div className="mt-auto flex flex-wrap gap-[0.5em]">
+          <EdLink to="/work-with-me#inquiry" solid>
+            Start an inquiry →
+          </EdLink>
+          <EdLink to={kitLink}>Request the media kit</EdLink>
         </div>
-        <div className="flex min-w-0 flex-col gap-[0.9em]">
-          <div className="flex items-start justify-between gap-[1em]">
-            <div className="min-w-0">
-              <Title as="h1" word="Work" script="with me" />
-              <SlashLine label="Content pillars" className="mt-[0.7em]" items={chapters.map((c) => ({ key: c.id, label: c.title, to: withPosts.has(c.id) ? `/watch?chapter=${c.id}` : undefined }))} />
-            </div>
-            <More to={kitLink} className="hidden @lg:inline-flex">
-              Media kit
-            </More>
-          </div>
-          <div className="grid flex-1 grid-cols-2 gap-[0.8em] @2xl:min-h-0 @2xl:grid-cols-[1fr_1.3fr_1fr]">
-            <Shot fill assetId="ph-work-portrait" tone="gold" title={site.name} place={site.handle} />
-            <div className="flex min-h-0 flex-col gap-[0.7em]">
-              <Block as="p">For brands</Block>
-              <div className="relative min-h-[6em] flex-1">
-                <Photo assetId="ph-hero-couple" tone="night" className="h-full" />
-              </div>
-              <p className="ed-small @2xl:hidden">
-                Partnerships are managed by {site.contact.name}, {site.contact.role}:{' '}
-                <a className="underline" href={`mailto:${site.contact.email}`}>
-                  {site.contact.email}
-                </a>
-              </p>
-            </div>
-            <div className="hidden flex-col gap-[0.6em] @2xl:flex">
-              <p className="ed-body">Reels and TikToks about marriage, motherhood and family life, from a creator who also runs a photography studio.</p>
-              <p className="ed-small">
-                Partnerships are managed by {site.contact.name}, {site.contact.role}:{' '}
-                <a className="underline" href={`mailto:${site.contact.email}`}>
-                  {site.contact.email}
-                </a>
-              </p>
-              <div className="mt-auto flex flex-col gap-[0.5em]">
-                <EdLink to="/work-with-me#inquiry" solid>
-                  Start an inquiry →
-                </EdLink>
-                <EdLink to={kitLink}>Request the media kit</EdLink>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Page>
+      </Copy>
+      <Media>
+        <PhotoStrip
+          label="Janella, and two of her sponsored videos"
+          items={[
+            { photo: 'sofa', caption: site.name },
+            { video: videoById('ig-tough-pills'), note: 'Sponsored' },
+            { photo: 'selfie' },
+            { video: videoById('tt-cant-get-enough'), note: 'Sponsored' },
+          ]}
+        />
+      </Media>
+    </Spread>
   )
 }
 
+// Each reason has its photo: pointing at a reason (or pressing it) shows it
+const REASON_PHOTOS = ['camera', 'look-up', 'selfie', 'morning']
+
 function Why() {
+  const [at, setAt] = useState(0)
   return (
-    <Page label="Why brands love working with her">
-      <div className="flex flex-wrap items-end justify-between gap-[0.6em]">
+    <Spread label="Why brands love working with her" cols="min(100cqh, 28%) minmax(0, 1fr)" className="is-why">
+      <Media>
+        <div className="stage">
+          {REASON_PHOTOS.map((name, i) => (
+            <Pic key={name} name={name} list={REASON_PHOTOS} className={at === i ? 'is-on' : ''} />
+          ))}
+        </div>
+      </Media>
+      <Copy>
         <Headline>
           Why brands love <em>working with her</em>
         </Headline>
-      </div>
-      <ul className="mt-[0.9em] grid flex-1 content-center gap-[1.1em] @md:grid-cols-2 @3xl:grid-cols-4">
-        {whyBrands.map((w) => (
-          <li key={w.title} className="flex flex-col gap-[0.5em] border-t border-velvet-night/45 pt-[0.6em]">
-            <h3 className="ed-index-serif text-[1.35em]">{w.title}</h3>
-            <p className="ed-body">{w.text}</p>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-[0.9em] grid gap-[0.8em] @2xl:grid-cols-[1fr_auto] @2xl:items-end">
-        <p className="ed-body">
-          All partnerships go through {site.contact.name} at Stride Talent.
-        </p>
-        <EdLink to="/watch">See the posts →</EdLink>
-      </div>
-    </Page>
+        <ul className="reasons">
+          {whyBrands.map((w, i) => (
+            <li key={w.title} data-active={at === i || undefined} onPointerEnter={() => setAt(i)}>
+              <button type="button" aria-pressed={at === i} onClick={() => setAt(i)} onFocus={() => setAt(i)}>
+                <span className="ed-index-serif text-[1.25em]">{w.title}</span>
+              </button>
+              <p className="ed-body">{w.text}</p>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-[0.8em] pt-[0.7em]">
+          <p className="ed-small">All partnerships go through {site.contact.name} at Stride Talent.</p>
+          <EdLink to="/watch">See the posts →</EdLink>
+        </div>
+      </Copy>
+    </Spread>
   )
 }
 
@@ -118,16 +117,14 @@ function Partnerships() {
   const brandLine = (v) => v.sponsor.join(' × ')
   return (
     <Page label="Brand partnerships">
-      <div className="flex flex-1 flex-col gap-[0.9em]">
-        <div className="flex flex-wrap items-end justify-between gap-[0.6em]">
+      <div className="grid flex-1 gap-[1.1em] @2xl:grid-cols-[11em_1fr]">
+        <div className="flex flex-col gap-[0.7em]">
           <Headline>
             Brand <em>partnerships</em>
           </Headline>
+          <p className="ed-small max-w-[42em]">Her recent sponsored posts. Press play to watch them here.</p>
         </div>
-        <p className="ed-small max-w-[42em]">
-          Her recent sponsored posts. Press play to watch them here.
-        </p>
-        <ul className="grid flex-1 grid-cols-2 gap-[0.8em] @2xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-[0.8em] @2xl:min-h-0 @2xl:grid-cols-4">
           {hosted.map((v) => (
             <li key={v.id} className="flex min-h-0 flex-col gap-[0.25em]">
               <VideoTile video={v} list={hosted} className="flex-1" />
@@ -159,11 +156,15 @@ function Formats() {
           <Block as="h2">Formats &amp; services</Block>
           <ol className="grid gap-x-[1em] @md:grid-cols-2">
             {formats.map((f) => (
-              <li key={f.title} className="border-t border-velvet-night/30 py-[0.3em]">
-                <span>
-                  <b className="text-[0.78em]">{f.title}</b>
-                  <span className="ed-small block">{f.text}</span>
-                </span>
+              <li key={f.title} className="border-t border-velvet-night/30">
+                <Link to={formatLink(f)} className="ed-row">
+                  <span>
+                    <b className="text-[0.78em]">{f.title}</b>
+                    <span className="ed-small block">{f.text}</span>
+                  </span>
+                  <ArrowUpRight />
+                  <span className="sr-only"> (start an inquiry with this format)</span>
+                </Link>
               </li>
             ))}
           </ol>
@@ -243,13 +244,7 @@ function SelectedVideos() {
 function Inquiry() {
   return (
     <Page id="inquiry" label="Brand inquiry">
-      <div className="mb-[0.5em] flex flex-wrap items-end justify-between gap-[0.6em]">
-        <div className="flex items-end gap-[0.8em]">
-          <h2 className="ed-block !text-[1.6em]">Brand inquiry</h2>
-          <p className="ed-hint">Dear Michelle…</p>
-        </div>
-        <Kicker lines={[`To: ${site.contact.name}, Stride Talent`]} className="text-right" />
-      </div>
+      <h2 className="sr-only">Brand inquiry</h2>
       <InquiryBuilder />
     </Page>
   )

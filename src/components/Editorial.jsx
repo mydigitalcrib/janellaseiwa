@@ -1,21 +1,19 @@
 // The page kit for the open binder, after Michelle's portfolio reference (9 Dec
 // 2026): a small coloured label in the corner, a big light serif word with a slash
 // and a script word ("WORK/Archive"), a tiny slash-separated index line, an index
-// list in one serif, photos with small mono captions, tall
-// condensed capitals with accent words, a coloured caption box, a mono paragraph
-// with a drop cap and a big serif + script mark.
+// list in one serif, tall condensed capitals with accent words, a mono paragraph
+// with a drop cap. Her photos are in Photos.jsx.
 //
 // Sizes are in em: every page scales with its half of the binder (.page-scroll in
 // src/styles/index.css). The accent colour is one variable, --accent.
 import { useRef } from 'react'
-import { placeholderById } from '../content/assets.js'
 import { chapterById } from '../content/chapters.js'
 import { kinds, mediaUrl } from '../content/videos.js'
 import { nextRoute } from '../lib/book.jsx'
 import { formatDate, platformLabel } from '../lib/embeds.js'
 import { Link, useRouter } from '../lib/router.jsx'
 import { placeholderTones } from './chapterStyles.js'
-import { PlatformIcon, Sparkle } from './Decor.jsx'
+import { PlatformIcon } from './Decor.jsx'
 import { useVideoModal } from './VideoModal.jsx'
 
 export function Page({ children, label, className = '', id }) {
@@ -24,6 +22,25 @@ export function Page({ children, label, className = '', id }) {
       {children}
     </article>
   )
+}
+
+// A page with photos that run to its edges. `cols`: the columns on a wide page
+// (grid-template-columns); on a narrow one the parts sit one under the other.
+// Put <Copy> for the text and <Media> for the photos inside.
+export function Spread({ label, id, cols, className = '', children }) {
+  return (
+    <Page id={id} label={label} className={`is-bleed ${className}`}>
+      <div className="ed-cols" style={{ '--cols': cols }}>
+        {children}
+      </div>
+    </Page>
+  )
+}
+export function Copy({ children, className = '' }) {
+  return <div className={`ed-copy ${className}`}>{children}</div>
+}
+export function Media({ children, className = '' }) {
+  return <div className={`ed-media ${className}`}>{children}</div>
 }
 
 // "CASE STUDIES / SINCE 2019": two short lines in the corner
@@ -55,15 +72,16 @@ export function Title({ as: Tag = 'h2', word, script, id, className = '' }) {
 }
 
 function Item({ it, className, children }) {
+  const point = it.onPoint ? { onPointerEnter: it.onPoint, onFocus: it.onPoint, 'data-active': it.active || undefined } : {}
   if (it.to)
     return (
-      <Link to={it.to} className={className} aria-current={it.current ? 'page' : undefined} target={it.external ? '_blank' : undefined}>
+      <Link to={it.to} className={className} aria-current={it.current ? 'page' : undefined} target={it.external ? '_blank' : undefined} {...point}>
         {children}
       </Link>
     )
   if (it.onClick)
     return (
-      <button type="button" className={className} onClick={it.onClick} aria-pressed={it.pressed}>
+      <button type="button" className={className} onClick={it.onClick} aria-pressed={it.pressed} {...point}>
         {children}
       </button>
     )
@@ -125,71 +143,6 @@ export function IndexList({ items, label, className = '' }) {
         </li>
       ))}
     </ul>
-  )
-}
-
-// A photo slot. Until Janella sends approved photos, a slot shows either a labelled
-// placeholder or, where Michelle chose one, a stand-in screenshot from her public
-// Instagram (src/content/assets.js, `photo`). Real photos carry no label (Michelle,
-// 9 Dec 2026: the stamps made the site look machine-made).
-// Slots still waiting for a photo are hidden (Michelle, 9 Dec 2026: empty boxes made
-// the site look unfinished to brands). Set `showEmpty` to see them while laying out.
-export const hasPhoto = (assetId) => Boolean(placeholderById(assetId)?.photo)
-
-export function Photo({ assetId, tone = 'rose', className = '', label = true, showEmpty = false }) {
-  const asset = placeholderById(assetId)
-  const t = placeholderTones[tone] || placeholderTones.rose
-  if (!asset?.photo && !showEmpty) return null
-  if (asset?.photo) {
-    return (
-      <div data-asset-id={assetId} className={`ed-photo is-real ${className}`}>
-        <img
-          src={`${import.meta.env.BASE_URL}${asset.photo.file}`}
-          alt={asset.photo.shows}
-          loading="lazy"
-          decoding="async"
-          draggable="false"
-          style={{ objectPosition: asset.photo.position || '50% 35%' }}
-        />
-      </div>
-    )
-  }
-  return (
-    <div
-      role="img"
-      aria-label={`Photo placeholder: ${asset?.needed || 'approved photo'}`}
-      data-asset-id={assetId}
-      className={`ed-photo placeholder-art ${className}`}
-      style={{ '--ph-a': t.a, '--ph-b': t.b, '--ph-c': t.c }}
-    >
-      <Sparkle className="ed-photo-spark" />
-      {label && <span className="ed-photo-label">Photo placeholder</span>}
-    </div>
-  )
-}
-
-// A photo with its caption underneath: a mono line, then a bold title and a place/date.
-// `fill`: on wide pages the photo takes the height that is left (a fixed ratio on narrow ones).
-export function Shot({ assetId, tone, meta, title, place, className = '', photoClass = 'aspect-[4/5]', fill = false, children }) {
-  if (!hasPhoto(assetId)) return null
-  return (
-    <figure className={`ed-shot flex min-w-0 flex-col ${fill ? '@2xl:h-full @2xl:min-h-0' : ''} ${className}`}>
-      <div className={`relative ${fill ? '@2xl:min-h-[4em] @2xl:flex-1' : ''}`}>
-        <Photo assetId={assetId} tone={tone} className={fill ? `${photoClass} @2xl:aspect-auto @2xl:h-full` : photoClass} />
-        {children}
-      </div>
-      {(meta || title || place) && (
-        <figcaption>
-          {meta && <span className="ed-meta">{meta}</span>}
-          {(title || place) && (
-            <span className="ed-captitle">
-              <b>{title}</b>
-              {place && <span>{place}</span>}
-            </span>
-          )}
-        </figcaption>
-      )}
-    </figure>
   )
 }
 
