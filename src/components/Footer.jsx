@@ -1,23 +1,10 @@
 // The back cover: the last spread of the binder (after Beyond the Camera), and the
-// foot of every page in Calm mode. Brand contact always goes to Michelle.
+// foot of every page on phones. Brand contact always goes to Michelle.
 import { routes } from '../content/routes.js'
 import { site } from '../content/site.js'
-import { usePrefs } from '../lib/prefs.jsx'
 import { PlatformIcon } from './Decor.jsx'
 import { Block, Copy, DropCap, EdLink, IndexList, Media, Spread, Title } from './Editorial.jsx'
 import { Pic, PhotoStrip } from './Photos.jsx'
-
-export function CalmSwitch({ className = '' }) {
-  const { calm, setCalm } = usePrefs()
-  return (
-    <button type="button" role="switch" aria-checked={calm} onClick={() => setCalm(!calm)} className={`ed-switch ${className}`}>
-      <span aria-hidden="true" className="ed-switch-track">
-        <span className="ed-switch-dot" />
-      </span>
-      Calm mode (no animations)
-    </button>
-  )
-}
 
 export function BackCover() {
   return (
@@ -69,7 +56,6 @@ export function InsideBackCover() {
           camera.
         </DropCap>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-[0.8em]">
-          <CalmSwitch />
           <p className="ed-small">© 2026 {site.name}. No tracking on this site.</p>
         </div>
       </Copy>

@@ -100,7 +100,7 @@ function Moment({ entry }) {
 
 function Timeline() {
   return (
-    <Page label="Timeline">
+    <Page id="timeline" label="Timeline">
       <Title word="Diary" script="timeline" className="!text-[2.3em]" />
       <ol className="mt-[0.6em] grid flex-1 gap-x-[1.4em] gap-y-[0.5em] @md:grid-cols-2 @2xl:grid-cols-3">
         {timeline.map((t) => (
@@ -113,7 +113,7 @@ function Timeline() {
 
 function Together() {
   return (
-    <Spread label="Doing life together" cols="min(95cqh, 26%) minmax(0, 1fr)">
+    <Spread id="together" label="Doing life together" cols="min(95cqh, 26%) minmax(0, 1fr)">
       <Media>
         <Pic name="selfie" list={['selfie', 'church', 'lift', 'cake']} />
       </Media>
@@ -164,7 +164,7 @@ function Creative() {
 function Album() {
   const [round, setRound] = useState(0)
   return (
-    <Page label="Photo album" className="is-album">
+    <Page id="album" label="Photo album" className="is-album">
       <div className="album-head">
         <Title word="Loose" script="prints" className="!text-[2.1em]" />
         <button type="button" className="ed-more album-shuffle" onClick={() => setRound((r) => r + 1)}>

@@ -13,11 +13,12 @@
 //   sheet j: front = page 2j-1, back = page 2j
 // Spread s shows the back of sheet s (above the rings) and the front of sheet s+1.
 //
-// Calm mode: the pages sit one under the other and the site scrolls normally.
+// Phones: the pages sit one under the other and the site scrolls normally.
 // Pages never scroll inside: a page that is too long shrinks its text to fit
 // (useFitPage), and on short screens the pages get wider (Layout.jsx).
-import { Children, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { animate, motion, useIsPresent, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
+import { Children, isValidElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { animate, motion, useIsPresent, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react'
+import { bendSheet } from '../lib/bend.js'
 import { nextRoute, prevRoute, routeIndex, sequence, useBookApi, usePageSize, useTurn } from '../lib/book.jsx'
 import { useStacked } from '../lib/prefs.jsx'
 import { PageShown } from '../lib/shown.jsx'
@@ -25,7 +26,7 @@ import { useRouter } from '../lib/router.jsx'
 import { EndPage } from './Editorial.jsx'
 import { BackCover, InsideBackCover } from './Footer.jsx'
 
-export const FLIP_SECONDS = 0.9
+export const FLIP_SECONDS = 1.05
 export const FLIP_EASE = [0.62, 0.02, 0.24, 1]
 const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i)
 
@@ -35,29 +36,12 @@ const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) =>
 export const RING_X = ['17%', '37%', '63%', '83%']
 const HOLE_X = ['7%', '17%', '27%', '37%', '50%', '63%', '73%', '83%', '93%']
 
-function Ring({ x }) {
-  const id = useId().replace(/:/g, '')
-  return (
-    <svg viewBox="0 0 24 100" preserveAspectRatio="none" className="ring" style={{ left: x }} aria-hidden="true">
-      <defs>
-        <linearGradient id={`chrome-${id}`} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#0E0E0F" />
-          <stop offset="0.25" stopColor="#A29A90" />
-          <stop offset="0.45" stopColor="#E9E6DF" />
-          <stop offset="0.62" stopColor="#A29A90" />
-          <stop offset="1" stopColor="#0E0E0F" />
-        </linearGradient>
-      </defs>
-      <rect x="5" y="2.5" width="14" height="95" rx="7" fill="none" stroke={`url(#chrome-${id})`} strokeWidth="3.6" vectorEffect="non-scaling-stroke" />
-    </svg>
-  )
-}
-
+// (scripts/render-materials.py renders them, with their shadows)
 export function Rings({ className = '' }) {
   return (
     <div className={`rings ${className}`} aria-hidden="true">
       {RING_X.map((x) => (
-        <Ring key={x} x={x} />
+        <span key={x} className="chrome-ring" style={{ left: x }} />
       ))}
     </div>
   )
@@ -88,11 +72,15 @@ function useFitPage(ref, enabled) {
     const fit = () => {
       frame = 0
       el.style.fontSize = ''
+      el.style.overflow = 'hidden' // no scroll bar while fonts load or the page settles
       if (!el.clientHeight || fits()) return
       let hi = parseFloat(getComputedStyle(el).fontSize)
       let lo = FIT_MIN
       el.style.fontSize = `${lo}px`
-      if (!fits()) return // still too long at the smallest size: the page scrolls
+      if (!fits()) {
+        el.style.overflow = '' // still too long at the smallest size: the page scrolls
+        return
+      }
       for (let i = 0; i < 7; i++) {
         const mid = (lo + hi) / 2
         el.style.fontSize = `${mid}px`
@@ -115,8 +103,10 @@ function useFitPage(ref, enabled) {
     ro.observe(el)
     for (const child of el.children) ro.observe(child)
     document.fonts?.ready.then(schedule)
+    document.fonts?.addEventListener('loadingdone', fit)
     return () => {
       ro.disconnect()
+      document.fonts?.removeEventListener('loadingdone', fit)
       cancelAnimationFrame(frame)
     }
   })
@@ -156,8 +146,44 @@ function FlipSheet({ j, gap, front, back, flipped, instant, entry, visible, z, f
   useLayoutEffect(() => {
     angles.current[j] = rotateX
   }, [angles, j, rotateX])
-  const frontShade = useTransform(rotateX, [0, 90], [0, 0.5])
-  const backShade = useTransform(rotateX, [90, 180], [0.5, 0])
+  // while it is off the page, the sheet is drawn as paper that bends (lib/bend.js)
+  const sheetRef = useRef(null)
+  const bendHost = useRef(null)
+  const bend = useRef({ sheet: null, waiting: false })
+  const leaving = useRef(null)
+  leaving.current = entry?.face ?? null
+  const flat = () => {
+    bend.current.sheet?.remove()
+    bend.current.sheet = null
+    sheetRef.current?.removeAttribute('data-bending')
+  }
+  useMotionValueEvent(rotateX, 'change', (v) => {
+    const b = bend.current
+    if (v < 0.1 || v > 179.9) return flat()
+    if (b.sheet) return b.sheet.set(v)
+    if (b.waiting) return undefined
+    b.waiting = true
+    // once React has finished this change, and before it is painted
+    queueMicrotask(() => {
+      b.waiting = false
+      const now = rotateX.get()
+      const papers = sheetRef.current?.querySelectorAll(':scope > .page-face > .paper')
+      if (!papers?.length || now < 0.1 || now > 179.9) return
+      const from = leaving.current ?? (now < 90 ? 'front' : 'back')
+      b.sheet = bendSheet({
+        host: bendHost.current,
+        front: papers[0],
+        back: papers[1],
+        height: sheetRef.current.offsetHeight,
+        gap,
+        arriving: from === 'front' ? 'back' : 'front',
+      })
+      sheetRef.current.dataset.bending = 'true'
+      b.sheet.set(now)
+    })
+    return undefined
+  })
+  useEffect(() => () => bend.current.sheet?.remove(), [])
   const frontOverlay = useRef(null)
   const backOverlay = useRef(null)
   const entryFrom = entry ? entry.angle : null
@@ -170,7 +196,10 @@ function FlipSheet({ j, gap, front, back, flipped, instant, entry, visible, z, f
       rotateX.set(target)
       return undefined
     }
-    const controls = animate(rotateX, target, { duration: FLIP_SECONDS, ease: FLIP_EASE })
+    // a sheet that is already in the air goes on from there, without starting again
+    const rest = Math.abs(target - rotateX.get()) / 180
+    const inAir = rest < 0.985
+    const controls = animate(rotateX, target, inAir ? { duration: FLIP_SECONDS * (0.35 + 0.55 * rest), ease: [0.25, 0.45, 0.25, 1] } : { duration: FLIP_SECONDS, ease: FLIP_EASE })
     return () => controls.stop()
   }, [flipped, instant, entryFrom, rotateX])
 
@@ -190,7 +219,9 @@ function FlipSheet({ j, gap, front, back, flipped, instant, entry, visible, z, f
   const backRef = useCallback((el) => registerPage(2 * j, el), [j, registerPage])
 
   return (
+    <>
     <motion.div
+      ref={sheetRef}
       className="flip-sheet"
       style={{
         rotateX,
@@ -206,15 +237,15 @@ function FlipSheet({ j, gap, front, back, flipped, instant, entry, visible, z, f
         <Paper side="lower" shown={frontShown ? 'bottom' : null} scrollRef={j > 0 ? frontRef : undefined} overlayRef={frontOverlay}>
           {front}
         </Paper>
-        <motion.span className="face-shade" style={{ opacity: frontShade }} aria-hidden="true" />
       </div>
       <div className="page-face page-back" inert={!backShown} aria-hidden={backShown ? undefined : true}>
         <Paper side="upper" shown={backShown ? 'top' : null} scrollRef={backRef} overlayRef={backOverlay}>
           {back}
         </Paper>
-        <motion.span className="face-shade" style={{ opacity: backShade }} aria-hidden="true" />
       </div>
     </motion.div>
+    <div ref={bendHost} className="bend" style={{ zIndex: z }} aria-hidden="true" />
+    </>
   )
 }
 
@@ -233,6 +264,9 @@ function innerCanScroll(target, page, dir) {
   return false
 }
 
+// how far a trackpad scrolls (px) before the page goes over by itself
+const TURN_AT = 110
+
 const dialogOpen = () => Boolean(document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]'))
 
 // The page that is leaving stays underneath while the new one turns in; copy the
@@ -249,20 +283,24 @@ function copyLeavingPage(root, dir) {
   return { node, scrollTop: source.querySelector('.page-scroll')?.scrollTop || 0 }
 }
 
-// The corner of a page: point at it and the page lifts, drag it over the rings to turn
-// the page, press it to turn it without dragging.
+// The free edge of a page and its folded corner: point at it and the page lifts, pull it
+// over the rings to turn the page, press it to turn it without pulling.
 function PageCorner({ side, onPeek, onLeave, onGrab }) {
+  const props = {
+    type: 'button',
+    tabIndex: -1,
+    'aria-hidden': true,
+    'data-own-drag': '',
+    'data-tip': side === 'lower' ? 'Pull up to turn the page' : 'Pull down to go back',
+    onPointerEnter: (e) => e.pointerType === 'mouse' && onPeek(),
+    onPointerLeave: onLeave,
+    onPointerDown: onGrab,
+  }
   return (
-    <button
-      type="button"
-      tabIndex={-1}
-      aria-hidden="true"
-      className={`page-corner page-corner-${side}`}
-      data-own-drag=""
-      onPointerEnter={(e) => e.pointerType === 'mouse' && onPeek()}
-      onPointerLeave={onLeave}
-      onPointerDown={onGrab}
-    />
+    <>
+      <button {...props} className={`page-edge page-edge-${side}`} />
+      <button {...props} className={`page-corner page-corner-${side}`} />
+    </>
   )
 }
 
@@ -286,7 +324,8 @@ function FlipBook({ pages, gap }) {
   // { from, to } while a corner lifts the page or a hand turns it
   const [held, setHeld] = useState(null)
   const angles = useRef([])
-  const lift = useRef({ controls: null, dragging: false })
+  const lift = useRef({ controls: null, dragging: false, follow: 0 })
+  const hand = useRef({}) // follow, settle, release, stir: see below
   // the spread stays inside the book when the number of pages changes (filters)
   const at = Math.min(spread, spreads - 1)
   const live = useRef({})
@@ -306,12 +345,13 @@ function FlipBook({ pages, gap }) {
   const go = useCallback(
     (to, { via = 'button', scrollTo, angle } = {}) => {
       const { spread: from, spreads: n, route: r } = live.current
+      if (to !== from) api.onTurn.current?.()
       if (to < 0) {
         const p = prevRoute(r)
         if (p) {
           api.entry.current = { path: p.path, at: 'last', angle }
           navigate(p.path)
-        }
+        } else api.closeCover.current?.()
         return
       }
       if (to >= n) {
@@ -370,13 +410,16 @@ function FlipBook({ pages, gap }) {
       next: () => go(live.current.spread + 1),
       prev: () => go(live.current.spread - 1),
       go: (i) => go(i),
+      stir: () => hand.current.stir(),
     }
     api.setStatus({
       index: at,
       count: spreads,
       label: labelOf(at),
-      hasPrev: at > 0 || Boolean(prevRoute(route)),
+      hasPrev: at > 0 || Boolean(prevRoute(route)) || Boolean(api.closeCover.current && routeIndex(route) === 0),
       hasNext: at < spreads - 1 || Boolean(nextRoute(route)),
+      // turning past the last page of a section opens the next section
+      next: at < spreads - 1 ? '' : (nextRoute(route)?.nav ?? ''),
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPresent, at, spreads, route, go, api])
@@ -431,6 +474,8 @@ function FlipBook({ pages, gap }) {
       requestAnimationFrame(() => setInstant(false))
     } else if (target != null) {
       go(target, { scrollTo })
+    } else if (!hash) {
+      go(0) // the menu, back to the first page of the section you are in
     }
     if (anchor && !isFirst) {
       anchor.setAttribute('tabindex', '-1')
@@ -452,7 +497,7 @@ function FlipBook({ pages, gap }) {
       if (dir > 0) return page === t ? [b] : page === b ? [] : [t, b]
       return page === b ? [t] : page === t ? [] : [b, t]
     }
-    const g = { acc: 0, last: 0, done: false, scrolled: false }
+    const g = { acc: 0, last: 0, done: false, scrolled: false, idle: 0 }
 
     const onWheel = (e) => {
       if (e.ctrlKey || dialogOpen()) return
@@ -487,11 +532,20 @@ function FlipBook({ pages, gap }) {
       }
       // reached the end during this gesture: wait for a fresh one
       if (g.scrolled) return
-      g.acc += dy
-      if (Math.abs(g.acc) >= 40) {
+      g.acc = Math.sign(g.acc) === -dir ? dy : g.acc + dy
+      clearTimeout(g.idle)
+      // one click of a mouse wheel is a page; a trackpad moves the page along with the fingers
+      const click = e.deltaMode !== 0 || (Math.abs(dy) >= 40 && Math.abs(e.wheelDeltaY || 0) % 120 === 0)
+      if (click || Math.abs(g.acc) >= (reduce ? 40 : TURN_AT)) {
         g.done = true
-        go(live.current.spread + dir, { via: 'gesture' })
+        hand.current.release(dir)
+        return
       }
+      hand.current.follow(dir, Math.abs(g.acc) / TURN_AT)
+      g.idle = setTimeout(() => {
+        g.acc = 0
+        hand.current.settle()
+      }, 220)
     }
 
     let t0 = null
@@ -516,19 +570,33 @@ function FlipBook({ pages, gap }) {
         up: page ? innerCanScroll(e.target, page, -1) : false,
       }
     }
+    // the page comes along with the finger
+    const swipeOf = (t) => {
+      const dx = t.clientX - t0.x
+      const dy = t0.y - t.clientY
+      const dir = dy > 0 ? 1 : -1
+      const sideways = Math.abs(dy) < Math.abs(dx) * 1.4
+      const reads = (dir > 0 ? t0.down : t0.up) || (t0.page && innerCanScroll(t0.target, t0.page, dir))
+      return { dir, far: Math.abs(dy), ok: !sideways && !reads }
+    }
+    const onTouchMove = (e) => {
+      if (!t0 || live.current.turning || e.touches.length !== 1) return
+      const s = swipeOf(e.touches[0])
+      if (s.ok && s.far > 8) hand.current.follow(s.dir, Math.min(1.3, s.far / 130))
+      else hand.current.settle()
+    }
+    const onTouchCancel = () => {
+      t0 = null
+      hand.current.settle()
+    }
     const onTouchEnd = (e) => {
       if (!t0 || live.current.turning) return
       const t = e.changedTouches[0]
-      const dx = t.clientX - t0.x
-      const dy = t0.y - t.clientY
-      const s = t0
-      t0 = null
-      if (Math.abs(dy) < 60 || Math.abs(dy) < Math.abs(dx) * 1.4) return
-      const dir = dy > 0 ? 1 : -1
       // only when the page under the finger was already at its end, and still is
-      if (dir > 0 ? s.down : s.up) return
-      if (s.page && innerCanScroll(s.target, s.page, dir)) return
-      go(live.current.spread + dir, { via: 'gesture' })
+      const s = swipeOf(t)
+      t0 = null
+      if (s.ok && s.far >= 60) hand.current.release(s.dir)
+      else hand.current.settle()
     }
 
     const onKey = (e) => {
@@ -554,12 +622,17 @@ function FlipBook({ pages, gap }) {
 
     window.addEventListener('wheel', onWheel, { passive: false })
     window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: true })
     window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', onTouchCancel, { passive: true })
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
       window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('touchcancel', onTouchCancel)
+      clearTimeout(g.idle)
       window.removeEventListener('keydown', onKey)
     }
   }, [isPresent, go, reduce])
@@ -573,6 +646,44 @@ function FlipBook({ pages, gap }) {
     lift.current.controls?.stop()
     lift.current.controls = animate(sheetFor(dir), to, { type: 'spring', stiffness: 210, damping: 24, onComplete: done })
   }
+  // The page follows a scroll or a finger before it turns: k goes from 0 (flat) to 1 (enough
+  // to turn it). Let go before that, and it falls back.
+  const follow = (dir, k) => {
+    if (reduce || live.current.turning || lift.current.dragging || !canTurn(dir)) return
+    if (lift.current.follow !== dir) {
+      lift.current.follow = dir
+      setHeld({ from: at, to: at + dir })
+    }
+    const lifted = 66 * Math.sin((Math.min(k, 1.3) * Math.PI) / 2.6)
+    moveSheet(dir, dir > 0 ? lifted : 180 - lifted)
+  }
+  const settle = () => {
+    const dir = lift.current.follow
+    if (!dir) return
+    lift.current.follow = 0
+    if (!live.current.turning) moveSheet(dir, flat(dir), () => setHeld(null))
+  }
+  // turn the page from wherever it is in the air
+  const release = (dir) => {
+    lift.current.controls?.stop()
+    lift.current.follow = 0
+    const sheet = sheetFor(dir)
+    const now = sheet?.get() ?? flat(dir)
+    const inAir = Math.abs(now - flat(dir)) > 1
+    const to = live.current.spread + dir
+    const inside = to >= 0 && to < live.current.spreads
+    go(to, { via: 'gesture', angle: inAir ? now : undefined })
+    if (inside || !inAir) setHeld(null)
+    // the next page's own sheet takes over at this angle: put this one back under it
+    else setTimeout(() => (sheet.set(flat(dir)), setHeld(null)), 80)
+  }
+  // the lower page stirs, to show that it can be turned
+  const stir = () => {
+    if (held || live.current.turning || document.hidden) return
+    follow(1, 0.24)
+    setTimeout(() => lift.current.follow === 1 && settle(), 520)
+  }
+  hand.current = { follow, settle, release, stir }
   const peek = (dir) => {
     if (live.current.turning || lift.current.dragging || !canTurn(dir)) return
     setHeld({ from: at, to: at + dir })
@@ -619,23 +730,11 @@ function FlipBook({ pages, gap }) {
         moveSheet(dir, flat(dir), () => setHeld(null))
         return
       }
-      const to = live.current.spread + dir
-      const inside = to >= 0 && to < live.current.spreads
-      go(to, { via: 'gesture', angle: now })
-      if (inside) setHeld(null)
-      // the next page's own sheet takes over at this angle: put this one back under it
-      else setTimeout(() => (angle.set(flat(dir)), setHeld(null)), 80)
+      release(dir)
     }
     el.addEventListener('pointermove', onMove)
     el.addEventListener('pointerup', onUp)
     el.addEventListener('pointercancel', onUp)
-  }
-
-  // the light on the plastic sleeve follows the pointer
-  const onLight = (e) => {
-    if (reduce || e.pointerType !== 'mouse') return
-    const box = rootRef.current.getBoundingClientRect()
-    rootRef.current.style.setProperty('--light', `${(((e.clientX - box.left) / box.width) * 100).toFixed(1)}%`)
   }
 
   // which sheets are drawn, and which one is on top
@@ -655,7 +754,7 @@ function FlipBook({ pages, gap }) {
   const zOf = (j) => (moving.includes(j) ? 60 + j : j <= at ? 10 + j : 10 + sheets - j)
 
   return (
-    <div ref={rootRef} className="flipbook" inert={!isPresent} onPointerMove={onLight}>
+    <div ref={rootRef} className="flipbook" inert={!isPresent}>
       {range(0, sheets - 1).map((j) => {
         const entry = turning?.entry && turning.sheet === j ? turning : null
         return (
@@ -688,7 +787,7 @@ function FlipBook({ pages, gap }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Calm mode: the same pages, one under the other, nothing moves       */
+/* Phones: the same pages, one under the other                        */
 /* ------------------------------------------------------------------ */
 function StackedBinder({ pages }) {
   const spreads = []
@@ -718,7 +817,7 @@ function StackedBinder({ pages }) {
 
 // Wrap a page's binder pages: <Binder><PageOne key="one" /><PageTwo key="two" />…</Binder>
 export function Binder({ children }) {
-  const calm = useStacked() // Calm mode, or a phone: one long page
+  const calm = useStacked() // a phone: one long page
   const { route } = useRouter()
   const size = usePageSize()
   let pages = Children.toArray(children).filter(isValidElement)

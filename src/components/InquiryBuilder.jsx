@@ -4,10 +4,12 @@
 // copies the text. If VITE_INQUIRY_ENDPOINT is set later, a "Send now" button
 // posts it there (ask Michelle first: no third-party form service without her OK).
 import { useEffect, useId, useRef, useState } from 'react'
+import { photoByName } from '../content/photos.js'
 import { site } from '../content/site.js'
 import { inquiryOptions } from '../content/work.js'
 import { buildInquiry, emptyInquiry, validateInquiry } from '../lib/inquiry.js'
 import { useRouter } from '../lib/router.jsx'
+import { photoUrl } from './PhotoViewer.jsx'
 
 const endpoint = import.meta.env.VITE_INQUIRY_ENDPOINT || ''
 
@@ -23,6 +25,31 @@ function Blank({ label, hint, error, value, wide = 0, ...rest }) {
       style={{ width: `${Math.max(hint.length, value.length, wide) + 1.5}ch` }}
       {...rest}
     />
+  )
+}
+
+// The letter slides into an envelope and the flap folds down behind it
+function Envelope({ from }) {
+  const stamp = photoByName('headshot')
+  return (
+    <div className="envelope" aria-hidden="true">
+      <span className="envelope-flap" />
+      <span className="envelope-inside" />
+      <span className="envelope-letter">
+        <i>Dear {site.contact.name},</i>
+      </span>
+      <span className="envelope-front">
+        <span className="envelope-from">{from}</span>
+        <span className="envelope-to">
+          {site.contact.name}
+          <br />
+          Stride Talent
+        </span>
+        <span className="envelope-stamp">
+          <img src={photoUrl(stamp, true)} alt="" />
+        </span>
+      </span>
+    </div>
   )
 }
 
@@ -101,7 +128,8 @@ export function InquiryBuilder() {
 
   if (ready) {
     return (
-      <div className="flex flex-1 flex-col gap-[0.7em]">
+      <div className="letter-ready">
+        <div className="flex min-w-0 flex-col gap-[0.6em]">
         <h3 ref={readyRef} tabIndex={-1} className="ed-headline outline-none">
           Your letter is <em>ready</em>
         </h3>
@@ -129,6 +157,8 @@ export function InquiryBuilder() {
           {copied ? 'Message copied.' : ''} {sent === 'sent' ? 'Inquiry sent.' : sent === 'failed' ? 'Could not send. Please use your email app.' : ''}
         </p>
         {sent === 'failed' && <p className="ed-error">That didn’t go through. Please use “Open in my email app”.</p>}
+        </div>
+        <Envelope from={form.brand.trim()} />
       </div>
     )
   }

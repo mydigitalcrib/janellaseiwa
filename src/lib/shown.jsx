@@ -1,5 +1,5 @@
 // Is this binder page open right now? In the binder, Paper says so; when the pages
-// stack (phones, Calm mode), a page counts as open once it scrolls into view.
+// stack (phones), a page counts as open once it scrolls into view.
 import { createContext, useContext, useEffect, useState } from 'react'
 
 export const PageShown = createContext(true) // true | false | 'scroll'

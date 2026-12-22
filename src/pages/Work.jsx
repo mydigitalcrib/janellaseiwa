@@ -116,7 +116,7 @@ function Partnerships() {
   )
   const brandLine = (v) => v.sponsor.join(' × ')
   return (
-    <Page label="Brand partnerships">
+    <Page id="partnerships" label="Brand partnerships">
       <div className="grid flex-1 gap-[1.1em] @2xl:grid-cols-[11em_1fr]">
         <div className="flex flex-col gap-[0.7em]">
           <Headline>
@@ -192,9 +192,9 @@ const videoWork = work.filter((v) => v.file)
 
 // Selected work: the photo shoots on one page, the videos on the next (Janella's
 // selection, 16 Dec 2026). The viewer's arrows go through both.
-function Selected({ script, items, cols, children }) {
+function Selected({ script, items, cols, id, children }) {
   return (
-    <Page label={`Selected ${script}`}>
+    <Page id={id} label={`Selected ${script}`}>
       {/* the title sits beside the pictures, so they get the full height of the page */}
       <div className="grid flex-1 gap-[1.1em] @2xl:grid-cols-[9.5em_1fr]">
         <div className="flex flex-wrap items-end justify-between gap-[0.8em] @2xl:flex-col @2xl:items-start">
@@ -215,7 +215,7 @@ function Selected({ script, items, cols, children }) {
 
 function SelectedPhotos() {
   return (
-    <Selected script="photos" items={photoWork} cols="@2xl:grid-cols-4">
+    <Selected id="selected" script="photos" items={photoWork} cols="@2xl:grid-cols-4">
       <More to="/beyond-the-camera" className="hidden @lg:inline-flex">
         Her studios
       </More>

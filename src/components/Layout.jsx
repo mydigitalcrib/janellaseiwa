@@ -1,50 +1,61 @@
 // The desk and the binder (Michelle's reference, 9 Dec 2026). With motion on, the
 // whole window is the desk: a flat plum backdrop, the thin menu line at the top, the
 // binder lying open in the middle (a page above the rings, a page below, both
-// held by four silver rings) and the page counter at the bottom. In Calm mode the
+// held by four silver rings) and the page counter at the bottom. On phones the
 // pages stack and the window scrolls normally.
-import { useEffect, useLayoutEffect, useRef } from 'react'
-import { site } from '../content/site.js'
-import { BookProvider, useBookApi, useBookStatus } from '../lib/book.jsx'
-import { useStacked } from '../lib/prefs.jsx'
-import { useRouteEffects } from '../lib/router.jsx'
-import { Rings } from './Binder.jsx'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { motion } from 'motion/react'
+import { BookProvider, routeIndex, sequence, useBookApi, useBookStatus, usePageSize } from '../lib/book.jsx'
+import { useCalm, useStacked } from '../lib/prefs.jsx'
+import { useRouteEffects, useRouter } from '../lib/router.jsx'
+import { FLIP_EASE, FLIP_SECONDS, Rings } from './Binder.jsx'
+import { CoverLid, coverStartsClosed } from './CoverLid.jsx'
 import { ArrowIcon } from './Decor.jsx'
 import { BackCover, InsideBackCover } from './Footer.jsx'
 import { Header } from './Header.jsx'
-import { ScrollHint } from './ScrollHint.jsx'
+import { did, remember } from '../lib/visit.js'
+import { PointerTip } from './PointerTip.jsx'
+import { NextTag, PhoneHint, ScrollHint } from './ScrollHint.jsx'
 
-const pad = (n) => String(n).padStart(2, '0')
-
-function PageCounter() {
+// The bottom line: where you are, a dot for every page of the section, back and next
+function PageLine({ onHelp }) {
   const s = useBookStatus()
   const api = useBookApi()
+  const { route } = useRouter()
   return (
-    <div className="flex min-w-0 items-center gap-1">
-      <button
-        type="button"
-        onClick={() => api.controls.current.prev()}
-        disabled={!s.hasPrev}
-        aria-label="Previous pages"
-        className="grid size-9 shrink-0 place-items-center rounded-full transition-colors hover:text-silk-ivory disabled:opacity-30"
-      >
-        <ArrowIcon direction="up" className="size-3.5" />
-      </button>
-      <p className="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
-        <span>
-          <span className="text-silk-ivory">{pad(s.index + 1)}</span> / {pad(s.count)}
-        </span>
-        <span className="hidden max-w-[16rem] truncate normal-case tracking-[0.06em] sm:inline">· {s.label}</span>
+    <div className="page-line">
+      <p className="page-where">
+        {route?.nav && route.key !== 'home' && <span>{route.nav}</span>}
+        <span>{s.label}</span>
       </p>
-      <button
-        type="button"
-        onClick={() => api.controls.current.next()}
-        disabled={!s.hasNext}
-        aria-label="Next pages"
-        className="grid size-9 shrink-0 place-items-center rounded-full transition-colors hover:text-silk-ivory disabled:opacity-30"
-      >
-        <ArrowIcon direction="down" className="size-3.5" />
-      </button>
+      <div className="page-turns">
+        <button type="button" onClick={() => api.controls.current.prev()} disabled={!s.hasPrev}>
+          <ArrowIcon direction="up" className="size-3" /> Back
+        </button>
+        {s.count > 1 && (
+          <ol aria-label={`Pages in ${route?.nav ?? 'this section'}`}>
+            {Array.from({ length: s.count }, (_, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  className="page-dot"
+                  aria-label={`Page ${i + 1} of ${s.count}`}
+                  aria-current={i === s.index ? 'true' : undefined}
+                  onClick={() => api.controls.current.go(i)}
+                />
+              </li>
+            ))}
+          </ol>
+        )}
+        <button type="button" onClick={() => api.controls.current.next()} disabled={!s.hasNext}>
+          {s.next ? `Next: ${s.next}` : 'Next page'} <ArrowIcon direction="down" className="size-3" />
+        </button>
+      </div>
+      <p className="page-help">
+        <button type="button" onClick={onHelp}>
+          How it works
+        </button>
+      </p>
     </div>
   )
 }
@@ -77,7 +88,7 @@ function useBinderSize(mainRef) {
       main.style.setProperty('--ph', `${h}px`)
       main.style.setProperty('--gap', `${gap}px`)
       main.style.setProperty('--strip', `${strip}px`)
-      api.setSize({ w, h, gap, strip })
+      api.setSize({ w, h, gap, strip, side: Math.floor((W - w) / 2) })
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -89,29 +100,164 @@ function useBinderSize(mainRef) {
   }, [mainRef, api])
 }
 
+// The dividers between the sections: card tabs at the side of the pages. They turn over
+// the rings with the pages. For the pointer only: the menu at the top has the same links.
+const TAB_NAMES = { home: 'Home', about: 'About', watch: 'Watch', work: 'Work', beyond: 'Beyond' }
+function Tabs() {
+  const size = usePageSize()
+  const calm = useCalm()
+  const { route, navigate } = useRouter()
+  const at = routeIndex(route)
+  if (!size || size.side < 38 || at < 0) return null
+  const tall = (size.h - 12) / sequence.length
+  return (
+    <div className="tabs" aria-hidden="true">
+      {sequence.map((r, i) => (
+        <motion.div
+          key={r.key}
+          className="tab"
+          data-tab={r.key}
+          data-open={i === at || undefined}
+          style={{ height: size.gap + 6 + (i + 1) * tall, transformPerspective: 2400, transformOrigin: '50% 0%' }}
+          initial={false}
+          animate={{ rotateX: i <= at ? 180 : 0 }}
+          transition={calm ? { duration: 0 } : { duration: FLIP_SECONDS, ease: FLIP_EASE }}
+        >
+          <button type="button" tabIndex={-1} style={{ height: tall - 3 }} onClick={() => navigate(r.path)}>
+            <span className="tab-face">{TAB_NAMES[r.key]}</span>
+            <span className="tab-face tab-back">{TAB_NAMES[r.key]}</span>
+          </button>
+        </motion.div>
+      ))}
+    </div>
+  )
+}
+
+// Light from a window with a branch in front of it. It shifts a little with the pointer,
+// and so does the shine on photos and plastic (--light).
+function useRoomLight(deskRef) {
+  const calm = useCalm()
+  useEffect(() => {
+    const desk = deskRef.current
+    if (calm || !desk) return undefined
+    let frame = 0
+    const onMove = (e) => {
+      if (e.pointerType !== 'mouse' || frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const x = e.clientX / window.innerWidth
+        const y = e.clientY / window.innerHeight
+        desk.style.setProperty('--light', `${(x * 100).toFixed(1)}%`)
+        desk.style.setProperty('--mx', (x - 0.5).toFixed(3))
+        desk.style.setProperty('--my', (y - 0.5).toFixed(3))
+      })
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      cancelAnimationFrame(frame)
+    }
+  }, [calm, deskRef])
+}
+
+export function RoomLight({ className = '' }) {
+  return (
+    <div className={`room-light ${className}`} aria-hidden="true">
+      <span className="light-window" />
+      <span className="light-leaves" />
+    </div>
+  )
+}
+
 function FlipLayout({ mainRef, children }) {
   useBinderSize(mainRef)
+  const deskRef = useRef(null)
+  useRoomLight(deskRef)
+  const api = useBookApi()
+  const calm = useCalm()
+  const { pathname, hash, route } = useRouter()
+  const status = useBookStatus()
+  const [cover, setCover] = useState(() => (!calm && coverStartsClosed(pathname, hash) ? 'closed' : 'open'))
+  // from the menu straight to another page: no cover in the way
+  const covered = cover !== 'open' && pathname === '/' && !calm
+  if (cover !== 'open' && !covered) setCover('open')
+  api.closeCover.current = calm ? null : () => setCover('closing')
+
+  // the pop-up comes up a moment after the visit starts, once the cover has been seen
+  const [guide, setGuide] = useState('')
+  const [told, setTold] = useState(() => did('guide'))
+  useEffect(() => {
+    if (told) return undefined
+    const t = setTimeout(() => setGuide('open'), 1100)
+    return () => clearTimeout(t)
+  }, [told])
+  const endGuide = useCallback(() => {
+    remember('guide')
+    setTold(true)
+    setGuide('')
+  }, [])
+  // its button also opens the diary
+  const closeGuide = useCallback(() => {
+    endGuide()
+    setCover((c) => (c === 'open' ? c : 'opening'))
+  }, [endGuide])
+
+  // turning a page (or using the menu) means they know how: the tag on the rail goes
+  const [turned, setTurned] = useState(() => did('turned'))
+  const place = `${pathname}#${status.index}`
+  const start = useRef(null)
+  const learned = useCallback(() => {
+    remember('turned')
+    setTurned(true)
+    endGuide()
+  }, [endGuide])
+  api.onTurn.current = learned
+  useEffect(() => {
+    if (!status.label) return // the page is still loading
+    start.current ??= place
+    if (start.current !== place) learned()
+  }, [place, status.label, learned])
+  const invite = told && !turned && !covered && !guide
+  useEffect(() => {
+    if (!invite) return undefined
+    const t = setInterval(() => api.controls.current.stir(), 5200)
+    return () => clearInterval(t)
+  }, [invite, api])
+
+  // the pages behind you pile up above, the ones to come get fewer below
+  const done = Math.max(0, routeIndex(route) + (status.index + 1) / status.count) / sequence.length
   return (
-    <div className="desk fixed inset-0 flex flex-col overflow-clip">
+    <div ref={deskRef} className="desk fixed inset-0 flex flex-col overflow-clip">
       <div className="desk-backdrop" aria-hidden="true" />
       <Header />
-      <main id="main" ref={mainRef} tabIndex={-1} className="relative min-h-0 flex-1 outline-none">
+      <main id="main" ref={mainRef} tabIndex={-1} data-covered={covered || undefined} style={{ '--done': done.toFixed(3) }} className="relative min-h-0 flex-1 outline-none">
         {/* the binder's board and the edges of the pages under the open ones */}
         <div className="binder-board" aria-hidden="true">
           <span className="edges edges-upper" />
           <span className="edges edges-lower" />
+          <span className="rail" />
         </div>
+        <Tabs />
         {children}
         <Rings className="rings-open" />
+        <NextTag show={invite} onPress={() => api.controls.current.next()} />
+        {covered && (
+          <CoverLid
+            key={cover === 'closing' ? 'closing' : 'first'}
+            mainRef={mainRef}
+            state={cover}
+            wait={!told}
+            onStart={endGuide}
+            onOpen={() => setCover('open')}
+          />
+        )}
       </main>
-      <ScrollHint />
+      <RoomLight />
+      <ScrollHint open={guide === 'open'} covered={covered} onClose={closeGuide} />
       <nav aria-label="Turn the page" className="relative shrink-0 text-silk-ivory">
-        <div className="mx-auto flex h-11 max-w-[1320px] items-center justify-center gap-4 px-3 font-mono text-[0.64rem] uppercase tracking-[0.18em] sm:px-5 md:justify-between [@media(max-height:640px)]:h-9">
-          <p className="hidden w-64 whitespace-nowrap md:block">© 2026 {site.name}</p>
-          <PageCounter />
-          <p className="hidden w-64 whitespace-nowrap text-right md:block">Scroll, swipe or ↓ to turn</p>
-        </div>
+        <PageLine onHelp={() => setGuide('open')} />
       </nav>
+      <PointerTip />
     </div>
   )
 }
@@ -141,13 +287,15 @@ function StackLayout({ mainRef, children }) {
           </div>
         </div>
       </div>
+      <RoomLight className="is-fixed" />
+      <PhoneHint />
     </>
   )
 }
 
 function Shell({ children }) {
   const mainRef = useRef(null)
-  const calm = useStacked() // Calm mode, or a phone: one long page
+  const calm = useStacked() // a phone: one long page
   const announcement = useRouteEffects(mainRef, { book: !calm })
   const { announcement: pageNote } = useBookStatus()
 

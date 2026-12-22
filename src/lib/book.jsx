@@ -30,16 +30,22 @@ const PageSize = createContext(null)
 export const TurnContext = createContext({ dir: 1, animate: false })
 
 export function BookProvider({ children }) {
-  const [status, setStatus] = useState({ index: 0, count: 1, label: '', hasPrev: false, hasNext: true })
+  const [status, setStatus] = useState({ index: 0, count: 1, label: '', hasPrev: false, hasNext: true, next: '' })
   const [announcement, setAnnouncement] = useState('')
-  // one page of the open binder, in pixels (null in Calm mode)
+  // one page of the open binder, in pixels (null on phones)
   const [size, setSize] = useState(null)
-  // the open book's controls: { next(), prev(), go(i) }
-  const controls = useRef({ next() {}, prev() {}, go() {} })
+  // the open book's controls: { next(), prev(), go(i), stir() }
+  const controls = useRef({ next() {}, prev() {}, go() {}, stir() {} })
   // where the next page should open: { path, at: 'last' } when turning backwards
   const entry = useRef(null)
 
-  const api = useMemo(() => ({ setStatus, setAnnouncement, setSize, controls, entry }), [])
+  // closes the front cover (Layout.jsx); null while there is no cover to close
+  const closeCover = useRef(null)
+
+  // called as soon as a visitor turns a page
+  const onTurn = useRef(null)
+
+  const api = useMemo(() => ({ setStatus, setAnnouncement, setSize, controls, entry, closeCover, onTurn }), [])
   const info = useMemo(() => ({ ...status, announcement }), [status, announcement])
 
   return (
@@ -59,7 +65,7 @@ export function useBookStatus() {
   return useContext(BookStatus)
 }
 
-// { w, h, gap, strip } of one page, or null when the pages stack (Calm mode)
+// { w, h, gap, strip } of one page, or null when the pages stack (phones)
 export function usePageSize() {
   return useContext(PageSize)
 }

@@ -20,16 +20,33 @@ part of the site).
   and open http://localhost:4470.
 
 How to move around:
-- **Scroll** (mouse wheel or trackpad) to turn the page. A page with more on it
-  scrolls first (upper page, then lower page), then turns. On a phone, **swipe up**.
-- Keys: ↓ ↑, Page Down / Page Up, Space. Or the arrows on the bottom line.
-- **Page corners**: pull the folded corner over the rings to turn the page by hand, or click it.
-- **Calm** (top right): the spreads one under the other, no animation.
+- **Scroll** to turn the page. The page follows a trackpad or a finger as it moves; let go too
+  early and it falls back (`follow`, `settle`, `release` in `Binder.jsx`). One click of a mouse
+  wheel is one page. On a phone the pages are one long page.
+- Keys: ↓ ↑, Page Down / Page Up, Space. Or the bottom line: Back, a dot for every page, Next page.
+- **The menu** (22 Dec 2026): one line across the top. Pointing at a section lets down a paper card with
+  its pages; tablets and phones get a "Menu" button with the same list. The pages of each section are
+  the `pages` in `src/content/routes.js` (a test checks that each one exists).
+- **The pop-up at the start** (Michelle, 22 Dec 2026): "Scroll to turn the page", with a small binder that
+  shows it, once per visit (`ScrollHint.jsx`). Scrolling, its button or Escape put it away and open the
+  cover. A tag on the rail, "Scroll to turn", stays until the first page is turned. "How it works" in the
+  bottom line brings the pop-up back. Phones get a short note instead. To see it all again, close the tab
+  and open the site in a new one.
+- **Labels by the mouse** (`PointerTip.jsx`): anything with `data-tip="…"` says what it does.
+- **The front cover** (22 Dec 2026): Home starts as a closed leather diary, once per visit. It opens
+  when the pop-up is put away, or when a visitor lifts it, clicks, scrolls or uses the keys; turning back past the
+  first page closes it (`CoverLid.jsx`). Not with reduced motion, or on phones.
+- **Bending pages**: a sheet curves while it turns (`src/lib/bend.js`): a copy of the page cut into 7 to 10
+  hinged bands, thrown away on landing.
+- **Section tabs** at the side turn over with the pages (`Tabs` in `Layout.jsx`); they need 38 px of free margin.
+- **Materials**: leather, paper, chrome and window light in `src/assets/materials/` are rendered by
+  `scripts/render-materials.py` (Python with numpy, scipy and Pillow). No stock images.
+- **Page edges and corners**: pull the free edge or the folded corner over the rings to turn the page by
+  hand, or click it.
+- There is no "Calm" switch any more (Michelle, 22 Dec 2026). Visitors whose system asks for less motion
+  still get pages that change without animation.
 - **The background** (Janella, 16 Dec 2026): one flat plum, #6D4C55 (`--desk` in `index.css`, `desk`
   in `src/design/tokens.js`). It replaced the walnut table.
-- **"Scroll to turn the pages" pop-up** (Michelle, 9 Dec 2026): shown once per browser to first-time
-  visitors in the binder (`ScrollHint.jsx`); it closes on the first page turn, its button or Escape.
-  To see it again, clear the site's data in the browser (key `jd-scroll-hint`).
 - **No scrolling inside a page** (Michelle, 9 Dec 2026): a page that is too long for its half of
   the binder shrinks its own text until it fits (`useFitPage` in `Binder.jsx`). On short screens
   (a laptop with browser bars and the taskbar) the pages get wider (`PAGE_AREA` in `Layout.jsx`),
@@ -95,6 +112,7 @@ wording was rewritten in plainer words, with the same facts.
 | Photos still needed, fonts, sources | `src/content/assets.js` → `npm run manifest` |
 | Colours, fonts, motion | `src/design/tokens.js` and `src/styles/index.css` |
 | The binder (page turns, rings, sleeve) | `src/components/Binder.jsx`, `src/components/Layout.jsx` |
+| The leather cover, the bending pages | `src/components/CoverLid.jsx`, `src/lib/bend.js` |
 | The page kit (titles, index, page layouts, buttons) | `src/components/Editorial.jsx` |
 | Photo strips, loose prints, the photo viewer | `src/components/Photos.jsx`, `src/components/PhotoViewer.jsx` |
 | The accent colour of the pages | `--accent` in `src/styles/index.css` (now Blushed Earth) |

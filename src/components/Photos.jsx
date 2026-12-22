@@ -32,7 +32,7 @@ export function Pic({ name, list, className = '', sizes }) {
   const { open } = usePhotoViewer()
   const p = photoByName(name)
   return (
-    <button type="button" className={`pic ${className}`} onClick={(e) => open(name, list, e.currentTarget)} aria-label={`Enlarge photo: ${p.alt}`}>
+    <button type="button" className={`pic ${className}`} onClick={(e) => open(name, list, e.currentTarget)} aria-label={`Enlarge photo: ${p.alt}`} data-tip="See it bigger">
       <PhotoImg name={name} sizes={sizes} />
     </button>
   )
@@ -112,6 +112,7 @@ export function PhotoStrip({ items, label, start = 0, active, onActive, riffle =
               type="button"
               aria-label={it.label ?? (p ? `Enlarge photo: ${p.alt}` : `${it.video.file ? 'Watch' : 'View'} “${it.video.title}”`)}
               aria-pressed={it.onPress ? it.pressed : undefined}
+              data-tip={it.onPress ? 'Show these posts' : p || !it.video.file ? 'See it bigger' : 'Play'}
               onPointerEnter={(e) => e.pointerType === 'mouse' && reach(i)}
               onPointerDown={(e) => {
                 // a tap on a closed one opens it up first
@@ -173,6 +174,7 @@ function Print({ name, list, spot, box, bounds, dealt, z, onLift, delay }) {
   const rotate = useMotionValue(0)
   const dragged = useRef(false)
   const placed = useRef(false)
+  const swing = useRef(null)
   const h = box.h * 0.8
   const w = h * 0.8
   const tx = spot.x * Math.max(0, box.w - w)
@@ -201,8 +203,19 @@ function Print({ name, list, spot, box, bounds, dealt, z, onLift, delay }) {
       drag
       dragConstraints={bounds}
       dragElastic={0.12}
-      dragTransition={{ power: 0.18, timeConstant: 180 }}
-      whileDrag={calm ? undefined : { scale: 1.05 }}
+      dragTransition={{ power: 0.32, timeConstant: 260 }}
+      whileDrag={calm ? undefined : { scale: 1.07 }}
+      onDrag={(e, info) => {
+        // it swings behind the hand, like paper held by one edge
+        if (calm) return
+        swing.current?.stop()
+        swing.current = animate(rotate, spot.tilt + Math.max(-16, Math.min(16, info.velocity.x / 70)), { type: 'spring', stiffness: 90, damping: 12 })
+      }}
+      onDragEnd={(e, info) => {
+        if (calm) return
+        swing.current?.stop()
+        swing.current = animate(rotate, spot.tilt + Math.max(-9, Math.min(9, info.velocity.x / 120)), { type: 'spring', stiffness: 60, damping: 9 })
+      }}
       onPointerDown={() => {
         dragged.current = false
         onLift()
@@ -211,7 +224,7 @@ function Print({ name, list, spot, box, bounds, dealt, z, onLift, delay }) {
         dragged.current = true
       }}
     >
-      <button type="button" aria-label={`Enlarge photo: ${p.alt}`} onFocus={onLift} onClick={(e) => !dragged.current && open(name, list, e.currentTarget.firstElementChild)}>
+      <button type="button" data-tip="Drag it, or click to see it bigger" aria-label={`Enlarge photo: ${p.alt}`} onFocus={onLift} onClick={(e) => !dragged.current && open(name, list, e.currentTarget.firstElementChild)}>
         <PhotoImg name={name} sizes="(max-width: 639px) 60vw, 16vw" />
       </button>
     </motion.li>

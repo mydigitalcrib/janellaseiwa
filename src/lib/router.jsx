@@ -103,10 +103,15 @@ export function useRouteEffects(mainRef, { book = false } = {}) {
       return false
     }
     if (hash) {
-      // wait for the page to render before scrolling to the anchor
-      const t = setTimeout(() => {
-        if (!scrollToHash()) window.scrollTo(0, 0)
-      }, 60)
+      // the page may still be loading: look for the anchor until it is there
+      let tries = 0
+      let t = 0
+      const look = () => {
+        if (scrollToHash()) return
+        if (tries === 0) window.scrollTo(0, 0)
+        if (++tries < 40) t = setTimeout(look, 80)
+      }
+      t = setTimeout(look, 60)
       return () => clearTimeout(t)
     }
     if (!isFirst) {

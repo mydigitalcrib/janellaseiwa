@@ -152,7 +152,7 @@ function Cipher() {
 
 function KindWords() {
   return (
-    <Spread label="Kind words" cols="minmax(0, 1fr) min(95cqh, 28%)">
+    <Spread id="kind-words" label="Kind words" cols="minmax(0, 1fr) min(95cqh, 28%)">
       <Copy className="gap-[0.6em]">
         <Headline>
           Kind words for <em>Cipher 5tudios</em>

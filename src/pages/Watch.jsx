@@ -152,6 +152,9 @@ function Results({ items, list, page, pages, from, reset }) {
   )
 }
 
+// while this page is on its way out, the address already belongs to the next one
+const isHere = () => window.location.pathname.replace(/\/$/, '') === withBase('/watch')
+
 export default function Watch() {
   const { videos } = useContent()
   const { nonce } = useRouter()
@@ -159,7 +162,9 @@ export default function Watch() {
   const [filters, setFilters] = useState(readParams)
   const [sort, setSort] = useState('videos')
 
-  useEffect(() => setFilters(readParams()), [nonce])
+  useEffect(() => {
+    if (isHere()) setFilters(readParams())
+  }, [nonce])
 
   // only chapters with posts visitors can see; an old link to an empty one shows everything
   const withPosts = useMemo(() => chaptersWithPosts(videos, site.privacy), [videos])
@@ -169,6 +174,7 @@ export default function Watch() {
 
   // keep the address in step so a filtered view can be shared
   useEffect(() => {
+    if (!isHere()) return
     const p = new URLSearchParams()
     if (filters.chapter !== 'all') p.set('chapter', filters.chapter)
     if (filters.platform !== 'all') p.set('platform', filters.platform)

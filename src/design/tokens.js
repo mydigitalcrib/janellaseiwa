@@ -98,7 +98,7 @@ export const motion = {
   spring: { type: 'spring', stiffness: 260, damping: 20 },
   rules: [
     'The site is an open ring binder: two pages, one above and one below four silver rings. Scrolling past the end lifts the lower page over the rings (0.9s); its back becomes the new upper page.',
-    'Everything respects prefers-reduced-motion (pages change instantly) and the "Calm" switch (one long page, no animation).',
+    'Everything respects prefers-reduced-motion (pages change instantly).',
     'No animation is needed to understand content; it only adds delight.',
     'Nothing flashes more than 3 times a second.',
   ],

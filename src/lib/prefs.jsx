@@ -1,69 +1,26 @@
-// Motion preferences: follows the visitor's system setting (prefers-reduced-motion)
-// and adds an on-page "Calm mode" switch that turns every animation off.
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+// How the site moves and lies: it follows the visitor's system setting for reduced
+// motion, and phones get one long page. (The on-page "Calm" switch was removed on
+// 22 Dec 2026, at Michelle's request.)
+import { useEffect, useState } from 'react'
 import { MotionConfig, useReducedMotion } from 'motion/react'
 
-const PrefsContext = createContext({ calm: false, setCalm: () => {} })
-
-function readCalm() {
-  try {
-    return window.localStorage.getItem('jd-calm') === '1'
-  } catch {
-    return false
-  }
-}
-
 export function PrefsProvider({ children }) {
-  const [calm, setCalm] = useState(readCalm)
-
   useEffect(() => {
-    document.documentElement.dataset.calm = calm ? 'true' : 'false'
     try {
-      window.localStorage.setItem('jd-calm', calm ? '1' : '0')
+      window.localStorage.removeItem('jd-calm') // left by the old switch
     } catch {
-      /* private mode: the switch still works for this visit */
+      /* private browsing */
     }
-  }, [calm])
-
-  const value = useMemo(() => ({ calm, setCalm }), [calm])
-  return (
-    <PrefsContext.Provider value={value}>
-      <MotionConfig reducedMotion={calm ? 'always' : 'user'}>{children}</MotionConfig>
-    </PrefsContext.Provider>
-  )
-}
-
-export function usePrefs() {
-  return useContext(PrefsContext)
-}
-
-// True when motion should be kept to a minimum (system setting or Calm mode).
-export function useCalm() {
-  const { calm } = useContext(PrefsContext)
-  const system = useReducedMotion()
-  return calm || Boolean(system)
-}
-
-// True when the pages sit one under the other and the site scrolls normally: in
-// Calm mode, and always on phones (and very short screens), where a binder page is
-// too small to hold a page without scrolling inside it.
-export const STACK_QUERY = '(max-width: 639px), (max-height: 479px)'
-export function useStacked() {
-  const { calm } = useContext(PrefsContext)
-  const [small, setSmall] = useState(() => typeof window !== 'undefined' && window.matchMedia(STACK_QUERY).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(STACK_QUERY)
-    const on = () => setSmall(mq.matches)
-    on()
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
   }, [])
-  return calm || small
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>
 }
 
-// True on devices with a precise pointer and a wide screen (drag is enabled there).
-export function useFinePointer(minWidth = 1024) {
-  const query = `(pointer: fine) and (min-width: ${minWidth}px)`
+// True when the visitor's system asks for as little motion as possible.
+export function useCalm() {
+  return Boolean(useReducedMotion())
+}
+
+function useMedia(query) {
   const [match, setMatch] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
   useEffect(() => {
     const mq = window.matchMedia(query)
@@ -73,4 +30,17 @@ export function useFinePointer(minWidth = 1024) {
     return () => mq.removeEventListener('change', on)
   }, [query])
   return match
+}
+
+// True when the pages sit one under the other and the site scrolls normally: on
+// phones (and very short screens), where a binder page is too small to hold a page
+// without scrolling inside it.
+export const STACK_QUERY = '(max-width: 639px), (max-height: 479px)'
+export function useStacked() {
+  return useMedia(STACK_QUERY)
+}
+
+// True on devices with a precise pointer (a mouse or a trackpad).
+export function useFinePointer(minWidth = 0) {
+  return useMedia(`(pointer: fine) and (min-width: ${minWidth}px)`)
 }

@@ -54,7 +54,7 @@ const layerMotion = {
 
 function Pages() {
   const { route, pathname } = useRouter()
-  const calm = useStacked() // Calm mode, or a phone: one long page
+  const calm = useStacked() // a phone: one long page
   const key = route?.key || 'notfound'
   const order = routeIndex(route) < 0 ? 99 : routeIndex(route)
 

@@ -8,7 +8,8 @@ import { timeline } from '../src/content/about.js'
 import { studios } from '../src/content/studios.js'
 import { selectedWork } from '../src/content/work.js'
 import { instagramStats, statText } from '../src/content/audience.js'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { photoByName } from '../src/content/photos.js'
 
 const chapterIds = new Set(chapters.map((c) => c.id))
 
@@ -92,4 +93,25 @@ test('Instagram figures are dated, sourced and rounded the same way everywhere',
   assert.ok(instagramStats.period && instagramStats.source)
   assert.deepEqual(instagramStats.totals.map(statText), ['58.3K', '9.6M', '7M', '959K', '1.1M', '75.5K', '2.6%'])
   for (const g of instagramStats.audience) assert.ok(g.rows.reduce((t, [, n]) => t + n, 0) <= 100, g.key)
+})
+
+test('every page named in the menu exists', () => {
+  const files = { about: 'About', watch: 'Watch', work: 'Work', beyond: 'Beyond' }
+  for (const r of routes.filter((x) => !x.hidden)) {
+    assert.ok(photoByName(r.photo), `${r.key}: the menu photo "${r.photo}" is missing`)
+    for (const p of r.pages || []) {
+      const url = new URL(p.to, 'https://example.test')
+      assert.equal(url.pathname, r.path, `${p.label} must stay in its own section`)
+      const chapter = url.searchParams.get('chapter')
+      if (chapter) {
+        assert.ok(chapterIds.has(chapter), `${p.label}: unknown chapter ${chapter}`)
+        assert.ok(videos.some((v) => v.chapters.includes(chapter)), `${p.label}: no posts to show`)
+      }
+      const id = url.hash.slice(1)
+      if (!id) continue
+      const source = readFileSync(new URL(`../src/pages/${files[r.key]}.jsx`, import.meta.url), 'utf8')
+      const parts = readFileSync(new URL('../src/components/InquiryBuilder.jsx', import.meta.url), 'utf8')
+      assert.ok([source, parts].some((x) => x.includes(`id="${id}"`)) || studios.some((x) => x.id === id), `${p.label}: nothing has the id "${id}"`)
+    }
+  }
 })

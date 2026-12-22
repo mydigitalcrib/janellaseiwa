@@ -31,9 +31,11 @@ clear plastic sleeve, both laid out like an editorial magazine.
 - **One accent colour**, `--accent` in `src/styles/index.css`. It is Blushed Earth
   (#754F4D), the closest colour in Michelle's palette to the reference's red. To use
   the photo's brighter red instead, change that one line (and check its contrast).
-- **The menu is a thin line** across the top: page names in small mono capitals,
-  separated by slashes. The page counter sits on a matching line at the bottom.
-- **Calm switch** (top right): the spreads one under the other, nothing moves.
+- **The menu is a thin line** across the top: section names in the serif, a line under
+  the one you are in, and a paper card with a photo and the section's pages when you
+  point at one. The bottom line matches it: where you are, Back, dots, Next page.
+- **Things explain themselves**: a pop-up at the start shows how to turn a page, and a
+  small paper label by the mouse names what a thing does. Short, plain words.
 
 What we avoid: a generic baby site, influencer link-in-bio templates, too much
 pink, corporate stiffness.
@@ -95,15 +97,20 @@ condensed headline 1.95em · index 1.1–1.35em · captions 0.56em · paragraphs
 
 ## Shape and texture
 
-- Pages: 3px corners, paper grain (an inline SVG, no image request), punched holes
+- Pages: 3px corners, a rendered paper texture, punched holes
   along the foot of upper pages, a plastic sleeve with slots on lower pages.
-- The board: Velvet Night, 14px corners, a deep shadow. Four chrome rings.
+- The board: black leather with a thin Burgundy edge and a deep shadow. Four chrome rings on a
+  brushed metal rail. The front cover: Burgundy leather, saddle stitching, the title in gold foil.
+- Pages are cotton paper in Silk Ivory that dips towards the rings.
+- Light: a window and a branch, always soft. Small accent text must keep 4.5:1 in its darkest shadow,
+  which is why `--accent` is Blushed Earth with 15% Burgundy.
 - Buttons and chips are square with a thin Velvet Night line, mono capitals.
 - Pages stay straight, like the reference. Only the small passport stamps tilt.
 
 ## Motion
 
-- Page turn: 0.9 s. The lower page lifts over the rings and lands on top
+- The cover opens in 1.5 s, once per visit.
+- Page turn: 1.05 s; the paper bends. The lower page lifts over the rings and lands on top
   (ease `[0.62, 0.02, 0.24, 1]`), with a soft shadow as it turns. One gesture turns
   one page; a fresh scroll is needed after reading to the end of a long page, so
   nobody skips pages by accident.
@@ -111,10 +118,11 @@ condensed headline 1.95em · index 1.1–1.35em · captions 0.56em · paragraphs
   over and the new section opens underneath (backwards, it turns back down).
 - Turning: mouse wheel or trackpad, a swipe on phones, ↓ / ↑ / Page Down / Page Up /
   Space, or the arrows on the bottom line.
-- Photos develop like prints when their page opens (1.5 s, once). Panels in a strip glide open (0.75 s).
-- A page corner lifts when pointed at, and can be pulled over the rings by hand.
-- `prefers-reduced-motion`: pages change instantly. The Calm switch: the spreads one
-  under the other, no animation at all.
+- Panels in a strip glide open (0.75 s).
+- The page follows a trackpad or a finger, and falls back if the scroll stops short.
+- A page's edge or corner lifts when pointed at, and can be pulled over the rings by hand.
+- The closed cover leans a little towards the mouse.
+- `prefers-reduced-motion`: pages change instantly, no cover.
 - Nothing flashes more than three times a second.
 
 ## Voice

@@ -216,6 +216,7 @@ export function VideoTile({ video, list, className = '', artClass = '' }) {
       <button
         type="button"
         onClick={(e) => open(video, list, e.currentTarget)}
+        data-tip={video.photo && !video.file ? 'See it bigger' : 'Play'}
         onMouseEnter={() => preview(true)}
         onMouseLeave={() => preview(false)}
         onFocus={() => preview(true)}
